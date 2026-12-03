@@ -7,6 +7,18 @@
   CFBundleShortVersionString in Chat42/Resources/Info.plist.
 -->
 
+## Version 1.4.2
+
+### Fixed
+
+- **The gateway connection no longer fails silently on local networks.** The app
+  had `NSAllowsLocalNetworking` but was missing the required
+  `NSLocalNetworkUsageDescription`, so macOS denied local-network access with no
+  dialog and no error — the gateway at a LAN address (e.g. `http://192.168.1.200:7000`)
+  reported unreachable even though it was up and the stored API key was valid. The
+  usage description is now declared, so macOS prompts for Local Network access and
+  the connection succeeds.
+
 ## Version 1.4.1
 
 ### Fixed
