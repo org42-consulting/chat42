@@ -36,3 +36,6 @@ Chat42.app/
 .claude/*
 !.claude/skills/
 
+
+# Node (opencode-mem tooling)
+node_modules/
