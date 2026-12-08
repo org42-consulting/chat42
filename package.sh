@@ -51,12 +51,24 @@ cp -R "${APP_BUNDLE}" "${STAGING_DIR}/"
 ln -s /Applications "${STAGING_DIR}/Applications"
 
 echo "Creating DMG..."
-hdiutil create \
-    -volname "${APP_NAME}" \
-    -srcfolder "${STAGING_DIR}" \
-    -ov \
-    -format UDZO \
-    "${DMG_NAME}"
+# Newer macOS deprecates `hdiutil create` in favour of `diskutil image create`.
+# Older versions lack that command or its --volumeName option, so check for the
+# option itself. Both commands overwrite an existing DMG.
+DISKUTIL_HELP="$(diskutil image create from --help 2>&1 || true)"
+if grep -q -- "--volumeName" <<<"${DISKUTIL_HELP}"; then
+    diskutil image create from \
+        --format UDZO \
+        --volumeName "${APP_NAME}" \
+        "${STAGING_DIR}" \
+        "${DMG_NAME}"
+else
+    hdiutil create \
+        -volname "${APP_NAME}" \
+        -srcfolder "${STAGING_DIR}" \
+        -ov \
+        -format UDZO \
+        "${DMG_NAME}"
+fi
 
 # --- Notarize ---------------------------------------------------------------
 
