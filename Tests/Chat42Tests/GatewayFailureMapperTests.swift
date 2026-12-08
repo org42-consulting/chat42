@@ -125,6 +125,27 @@ final class GatewayModelInfoTests: XCTestCase {
     XCTAssertTrue(model("imagen-3.0-generate").isImageGeneration)
   }
 
+  /// Local image servers behind Gateway42 report diffusion model names that do
+  /// not contain "image"; they must still go to the image endpoint.
+  func testLocalDiffusionModelsAreRoutedToTheImageEndpoint() {
+    XCTAssertTrue(model("flux2-klein-4b").isImageGeneration)
+    XCTAssertTrue(model("FLUX.1-schnell").isImageGeneration)
+    XCTAssertTrue(model("z-image-turbo").isImageGeneration)
+    XCTAssertTrue(model("qwen-image").isImageGeneration)
+    XCTAssertTrue(model("dall-e-3").isImageGeneration)
+    XCTAssertTrue(model("stable-diffusion-3.5-large").isImageGeneration)
+    XCTAssertTrue(model("sdxl-turbo").isImageGeneration)
+  }
+
+  /// The chat models of the AI box must stay chat models.
+  func testBoxChatModelsAreNotImageModels() {
+    XCTAssertFalse(model("qwen4").isImageGeneration)
+    XCTAssertFalse(model("Qwen4-35B-A3B-4bit").isImageGeneration)
+    XCTAssertFalse(model("gemma4-e2b").isImageGeneration)
+    XCTAssertFalse(model("gemma-4-e2b-it-4bit").isImageGeneration)
+    XCTAssertFalse(model("gpt-oss-20b").isImageGeneration)
+  }
+
   func testTextModelsAreNot() {
     XCTAssertFalse(model("gpt-4o").isImageGeneration)
     XCTAssertFalse(model("claude-opus-4").isImageGeneration)

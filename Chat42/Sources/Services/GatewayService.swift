@@ -60,11 +60,21 @@ struct GatewayModelInfo: Codable, Hashable, Identifiable {
   /// Classified by id because no gateway field distinguishes them: `gpt-image-1`
   /// and `text-embedding-3-large` both report a zero context window. Getting it
   /// wrong costs a clear error from the endpoint, never a silent failure.
+  ///
+  /// Besides ids containing "image", the open diffusion families that local image
+  /// servers (mfluxible, mflux, ComfyUI bridges) report under their own names are
+  /// recognised too, so `flux2-klein-4b` behind Gateway42 is not sent to chat.
   var isImageGeneration: Bool {
     let name = id.lowercased()
     guard !name.contains("embedding") else { return false }
-    return name.contains("image")  // also matches "imagen-*"
+    if name.contains("image") { return true }  // also matches "imagen-*", "z-image-*"
+    return Self.imageFamilies.contains { name.contains($0) }
   }
+
+  /// Name fragments of image-generation model families that do not say "image".
+  static let imageFamilies = [
+    "flux", "dall-e", "stable-diffusion", "sdxl", "sd3", "hidream", "kandinsky",
+  ]
 }
 
 // MARK: - Chat request/response (OpenAI format)
