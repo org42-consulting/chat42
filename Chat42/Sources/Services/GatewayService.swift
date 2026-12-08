@@ -60,11 +60,21 @@ struct GatewayModelInfo: Codable, Hashable, Identifiable {
   /// Classified by id because no gateway field distinguishes them: `gpt-image-1`
   /// and `text-embedding-3-large` both report a zero context window. Getting it
   /// wrong costs a clear error from the endpoint, never a silent failure.
+  ///
+  /// Besides ids containing "image", the open diffusion families that local image
+  /// servers (mfluxible, mflux, ComfyUI bridges) report under their own names are
+  /// recognised too, so `flux2-klein-4b` behind Gateway42 is not sent to chat.
   var isImageGeneration: Bool {
     let name = id.lowercased()
     guard !name.contains("embedding") else { return false }
-    return name.contains("image")  // also matches "imagen-*"
+    if name.contains("image") { return true }  // also matches "imagen-*", "z-image-*"
+    return Self.imageFamilies.contains { name.contains($0) }
   }
+
+  /// Name fragments of image-generation model families that do not say "image".
+  static let imageFamilies = [
+    "flux", "dall-e", "stable-diffusion", "sdxl", "sd3", "hidream", "kandinsky",
+  ]
 }
 
 // MARK: - Chat request/response (OpenAI format)
@@ -132,6 +142,25 @@ struct GatewayChatChunk: Decodable {
   struct Choice: Decodable {
     struct Delta: Decodable {
       let content: String?
+      /// The model's reasoning, streamed apart from the answer. `reasoning_content`
+      /// is the de-facto name (oMLX, DeepSeek, Gateway42); newer vLLM and
+      /// OpenRouter say `reasoning`.
+      let reasoning: String?
+
+      enum CodingKeys: String, CodingKey {
+        case content, reasoning
+        case reasoningContent = "reasoning_content"
+      }
+
+      // Lenient per field: a provider that sends `reasoning` as an object must
+      // not make the whole chunk undecodable and silently drop its content.
+      init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        content = try? c.decode(String.self, forKey: .content)
+        reasoning =
+          (try? c.decode(String.self, forKey: .reasoningContent))
+          ?? (try? c.decode(String.self, forKey: .reasoning))
+      }
     }
     let delta: Delta
     let finishReason: String?
@@ -368,6 +397,16 @@ actor GatewayService: ChatBackend {
       throw await failure(status: status, body: bytes)
     }
 
+    // Reasoning is wrapped in <think> tags in the token stream, the form local
+    // models use, so the rest of the app sees one representation. Only reasoning
+    // that precedes the answer is kept: tags in the middle of an answer would not
+    // be recognised and would show up as text.
+    var inReasoning = false
+    var answerStarted = false
+    defer {
+      if inReasoning { continuation.yield(ReasoningSplit.closeTag) }
+    }
+
     // Parse SSE lines: "data: {...}" or "data: [DONE]"
     for try await line in bytes.lines {
       try Task.checkCancellation()
@@ -381,7 +420,22 @@ actor GatewayService: ChatBackend {
       if let apiError = chunk.error, !apiError.message.isEmpty {
         throw GatewayError.apiError(apiError.message)
       }
-      if let token = chunk.choices.first?.delta.content {
+      let delta = chunk.choices.first?.delta
+      if let thought = delta?.reasoning, !thought.isEmpty, !answerStarted {
+        if !inReasoning {
+          continuation.yield(ReasoningSplit.openTag)
+          inReasoning = true
+        }
+        continuation.yield(thought)
+      }
+      if let token = delta?.content {
+        if !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          answerStarted = true
+          if inReasoning {
+            continuation.yield(ReasoningSplit.closeTag + "\n\n")
+            inReasoning = false
+          }
+        }
         continuation.yield(token)
       }
     }

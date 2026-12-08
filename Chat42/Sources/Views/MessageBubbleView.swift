@@ -219,7 +219,7 @@ struct MessageBubbleView: View {
           .help(ref.fullLabel)
       }
 
-      if !isUser && !message.content.isEmpty {
+      if !isUser && !message.answer.isEmpty {
         Button {
           copyContent()
         } label: {
@@ -289,6 +289,9 @@ struct MessageBubbleView: View {
         // Replies are split into prose and fenced code blocks. With no fences this
         // is a single text segment.
         VStack(alignment: .leading, spacing: 8) {
+          if message.reasoning != nil || message.isThinking {
+            ReasoningView(text: message.reasoning ?? "", isThinking: message.isThinking)
+          }
           ForEach(message.segments) { segment in
             switch segment.kind {
             case .text(let body):
@@ -326,7 +329,7 @@ struct MessageBubbleView: View {
 
   private func copyContent() {
     NSPasteboard.general.clearContents()
-    NSPasteboard.general.setString(message.content, forType: .string)
+    NSPasteboard.general.setString(message.answer, forType: .string)
     isCopied = true
     Task {
       try? await Task.sleep(for: .milliseconds(1500))

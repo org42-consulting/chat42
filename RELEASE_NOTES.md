@@ -7,6 +7,23 @@
   CFBundleShortVersionString in Chat42/Resources/Info.plist.
 -->
 
+## Version 1.6.0
+
+### Added
+
+- **The model's reasoning is visible.** Reasoning models think for a while before
+  answering, and the app dropped the gateway's `reasoning_content`, so nothing
+  appeared until the answer arrived. The reasoning now shows above the answer, open
+  while the model thinks and folded once the answer starts. Copy, export, Quick Ask,
+  and the context sent on later turns use the answer only.
+
+### Fixed
+
+- **Local diffusion models are recognised as image models.** A model such as
+  `flux2-klein-4b` has no "image" in its name, so it was sent to the chat endpoint
+  and failed. Flux, DALL-E, Stable Diffusion, SDXL, SD3, HiDream, and Kandinsky
+  names now match too.
+
 ## Version 1.5.0
 
 ### Changed
