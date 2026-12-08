@@ -68,9 +68,36 @@ final class Message: Identifiable, Hashable {
   /// re-evaluates the bubble on every flush, and re-parsing the whole string each
   /// time made rendering cost grow with the square of the reply length.
   @ObservationIgnored private var segmentCache: (source: String, value: [MessageSegment])?
+  @ObservationIgnored private var splitCache: (source: String, value: ReasoningSplit)?
+
+  /// `content` split into the model's reasoning and its answer. Memoised for the
+  /// same reason as `segments`.
+  var reasoningSplit: ReasoningSplit {
+    let source = content
+    if let cache = splitCache, cache.source == source { return cache.value }
+    let parsed = ReasoningSplit.parse(source)
+    splitCache = (source, parsed)
+    return parsed
+  }
+
+  /// The reply without its reasoning: what is shown as the answer, copied,
+  /// exported and replayed to the model. Other roles are returned as typed.
+  var answer: String {
+    role == .assistant ? reasoningSplit.answer : content
+  }
+
+  /// The model's reasoning for this reply, if it shared any.
+  var reasoning: String? {
+    role == .assistant ? reasoningSplit.reasoning : nil
+  }
+
+  /// The reply is streaming and the model is still reasoning, not yet answering.
+  var isThinking: Bool {
+    role == .assistant && isStreaming && reasoningSplit.isThinking
+  }
 
   var segments: [MessageSegment] {
-    let source = content
+    let source = answer
     if let cache = segmentCache, cache.source == source { return cache.value }
     let parsed = MessageSegment.parse(source)
     segmentCache = (source, parsed)
@@ -79,14 +106,63 @@ final class Message: Identifiable, Hashable {
 
   /// What this message contributes to the model's context: the typed text with any
   /// attachment text prepended.
+  ///
+  /// A reply's reasoning is left out: models are trained to see only earlier
+  /// answers, and replaying the reasoning would spend context on text the model
+  /// itself discards.
   var contextContent: String {
-    guard !contextText.isEmpty else { return content }
-    guard !content.isEmpty else { return contextText }
-    return "\(contextText)\n\n\(content)"
+    let typed = answer
+    guard !contextText.isEmpty else { return typed }
+    guard !typed.isEmpty else { return contextText }
+    return "\(contextText)\n\n\(typed)"
   }
 
   static func == (lhs: Message, rhs: Message) -> Bool { lhs.id == rhs.id }
   func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
+/// A reply split into the model's reasoning and its answer.
+///
+/// Reasoning travels inside `content` between `<think>` and `</think>`: local MLX
+/// models write it that way themselves, and `GatewayService` wraps the separate
+/// `reasoning_content` stream of OpenAI-compatible gateways in the same tags. One
+/// representation means one parser, and conversations persist with no new field.
+struct ReasoningSplit: Equatable {
+  static let openTag = "<think>"
+  static let closeTag = "</think>"
+
+  var reasoning: String?
+  var answer: String
+  /// The opening tag has arrived and the closing one has not: still reasoning.
+  var isThinking: Bool
+
+  static func parse(_ content: String) -> ReasoningSplit {
+    let leading = content.drop { $0.isWhitespace }
+    if leading.hasPrefix(openTag) {
+      let body = leading.dropFirst(openTag.count)
+      guard let end = body.range(of: closeTag) else {
+        return ReasoningSplit(reasoning: cleaned(body), answer: "", isThinking: true)
+      }
+      return ReasoningSplit(
+        reasoning: cleaned(body[..<end.lowerBound]),
+        answer: String(body[end.upperBound...].drop { $0.isWhitespace }),
+        isThinking: false)
+    }
+    // Some chat templates (Qwen among them) open the block in the prompt, so the
+    // reply starts mid-reasoning and only the closing tag ever arrives.
+    if let end = content.range(of: closeTag) {
+      return ReasoningSplit(
+        reasoning: cleaned(content[..<end.lowerBound]),
+        answer: String(content[end.upperBound...].drop { $0.isWhitespace }),
+        isThinking: false)
+    }
+    return ReasoningSplit(reasoning: nil, answer: content, isThinking: false)
+  }
+
+  private static func cleaned(_ text: Substring) -> String? {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    return trimmed.isEmpty ? nil : trimmed
+  }
 }
 
 struct ChatMessage: Sendable {

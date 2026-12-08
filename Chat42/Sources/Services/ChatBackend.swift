@@ -45,7 +45,8 @@ enum ContextBuilder {
       if message.isError { return false }
       // A cancelled turn can leave an empty assistant message behind; some
       // providers reject empty content outright.
-      if message.role == .assistant && message.content.isEmpty { return false }
+      // Reasoning alone, with no answer, counts as empty too.
+      if message.role == .assistant && message.answer.isEmpty { return false }
       return true
     }
 
@@ -105,7 +106,7 @@ enum ContextBuilder {
     // Trimming is happening when the untrimmed transcript would not have fit.
     let everything =
       conversation.messages
-      .filter { !$0.isError && !($0.role == .assistant && $0.content.isEmpty) }
+      .filter { !$0.isError && !($0.role == .assistant && $0.answer.isEmpty) }
       .reduce(0) { $0 + estimatedTokens($1.contextContent) }
       + conversation.pinnedDocuments.reduce(0) { $0 + estimatedTokens($1.contextBlock) }
 

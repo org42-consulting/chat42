@@ -39,6 +39,9 @@
 
 /* Messages */
 "message.copy.help" = "Copy message";
+"message.reasoning.active" = "Thinking…";
+"message.reasoning.done" = "Thought process";
+"message.reasoning.help" = "The model's reasoning before its answer. It is not sent back to the model on later turns.";
 "message.attachments.a11y" = "Attachments";
 "attachment.remove.a11y" = "Remove %@";
 
