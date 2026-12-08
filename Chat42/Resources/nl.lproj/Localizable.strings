@@ -39,6 +39,9 @@
 
 /* Messages */
 "message.copy.help" = "Bericht kopiëren";
+"message.reasoning.active" = "Denkt na…";
+"message.reasoning.done" = "Denkproces";
+"message.reasoning.help" = "De redenering van het model vóór het antwoord. Die wordt bij volgende vragen niet teruggestuurd naar het model.";
 "message.attachments.a11y" = "Bijlagen";
 "attachment.remove.a11y" = "%@ verwijderen";
 

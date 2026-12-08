@@ -38,7 +38,7 @@ struct QuickAskView: View {
       if let conversation, let reply = conversation.messages.last, reply.role == .assistant {
         Divider()
         ScrollView {
-          Text(reply.content.isEmpty ? String(localized: "quick.thinking") : reply.content)
+          Text(reply.answer.isEmpty ? String(localized: "quick.thinking") : reply.answer)
             .font(.callout)
             .foregroundStyle(reply.isError ? Color.red : .primary)
             .textSelection(.enabled)

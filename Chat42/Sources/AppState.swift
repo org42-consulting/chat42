@@ -347,7 +347,7 @@ final class AppState {
         lines.append(message.contextContent)
       case .assistant:
         lines.append("## \(String(localized: "export.role.assistant"))")
-        lines.append(message.content)
+        lines.append(message.answer)
       }
       if !message.attachments.isEmpty {
         let names = message.attachments.map(\.name).joined(separator: ", ")

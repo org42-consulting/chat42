@@ -20,6 +20,8 @@ Chat42 is a user friendly frontend for AI models that run on your machine or som
 - Conversation history persistence
 - Attach text files, PDFs, and images to a question
 - Regenerate a reply, edit and resend an earlier message, delete single messages
+- Shows a reasoning model's thought process as it thinks, folded above the answer
+- Generates images with image models on a Gateway (OpenAI image models, and local FLUX, SDXL and similar via e.g. mfluxible)
 - Export a conversation as Markdown
 - System prompt, temperature, and context size configuration
 - Dark/light mode support
