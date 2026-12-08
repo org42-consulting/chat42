@@ -212,7 +212,11 @@ cmd_mock_start() {
     sleep 0.5
   done
   [ "${up}" = 1 ] || die "mock did not come up; see /tmp/mock-gateway.log"
-  echo "mock on :${MOCK_PORT}, recording ${MOCK_RECORD} (relaunch to pick up)"
+  # Point the app at it. `backup`/`save_gateway_url` keeps the real URL safe, so
+  # restore can undo this; without the write the app keeps talking to whatever
+  # gateway it was configured with and the recording stays empty.
+  defaults write "${BUNDLE_ID}" gatewayBaseURL -string "http://127.0.0.1:${MOCK_PORT}"
+  echo "mock on :${MOCK_PORT}, recording ${MOCK_RECORD}; app pointed at it (relaunch to pick up)"
 }
 
 cmd_mock_stop() {
