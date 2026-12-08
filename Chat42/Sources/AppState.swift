@@ -10,7 +10,6 @@ enum SendError: LocalizedError {
 
   var errorDescription: String? {
     switch self {
-    case .noModel(.ollama): return String(localized: "error.no_ollama_model")
     case .noModel(.mlx): return String(localized: "error.no_mlx_model")
     case .noModel(.gateway): return String(localized: "error.no_gateway_model")
     case .mlxDoesNotSupportImages: return String(localized: "error.mlx_no_images")
@@ -71,14 +70,12 @@ final class AppState {
   var composerFocusRequest = 0
 
   // MARK: - Models
-  var ollamaModels: [OllamaModelInfo] = []
-  var selectedOllamaModel: OllamaModelInfo?
   var selectedMLXModel: MLXModelInfo?
   var gatewayModels: [GatewayModelInfo] = []
   var selectedGatewayModel: GatewayModelInfo?
-  /// Persisted, so the app reopens on the backend that was last in use rather than
-  /// always resetting to Ollama.
-  var activeBackend: AIBackend = .ollama {
+  /// Persisted, so the app reopens on the backend that was last in use. A saved
+  /// value naming a backend that no longer exists falls back to the default.
+  var activeBackend: AIBackend = .gateway {
     didSet {
       guard activeBackend != oldValue else { return }
       UserDefaults.standard.set(activeBackend.rawValue, forKey: DefaultsKey.activeBackend)
@@ -87,15 +84,12 @@ final class AppState {
 
   var selectedModelName: String {
     switch activeBackend {
-    case .ollama: return selectedOllamaModel?.name ?? String(localized: "default.no_model")
     case .mlx: return selectedMLXModel?.name ?? String(localized: "default.no_model")
     case .gateway: return selectedGatewayModel?.id ?? String(localized: "default.no_model")
     }
   }
 
   // MARK: - State flags
-  var isLoadingModels = false
-  var ollamaReachable = false
   var gatewayReachable = false
   var isLoadingGatewayModels = false
   var error: String?
@@ -110,7 +104,6 @@ final class AppState {
   // `applyGatewaySettings(...)` and restored in `init()`. The Gateway API key is
   // the exception — it lives in the Keychain, never in defaults.
   private enum DefaultsKey {
-    static let ollamaBaseURL = "ollamaBaseURL"
     static let temperature = "temperature"
     static let systemPrompt = "systemPrompt"
     static let gatewayBaseURL = "gatewayBaseURL"
@@ -120,14 +113,12 @@ final class AppState {
     static let gatewayPricePerMillion = "gatewayPricePerMillion"
   }
 
-  static let defaultOllamaBaseURL = "http://localhost:11434"
   static let defaultContextTokenLimit = 8192
 
-  var ollamaBaseURL: String = AppState.defaultOllamaBaseURL
   var temperature: Double = 0.7
   var systemPrompt: String = String(localized: "default.system_prompt")
   /// How much conversation history to send. Older turns are dropped once the
-  /// estimate exceeds this; it is also mirrored into Ollama's `num_ctx`.
+  /// estimate exceeds this.
   var contextTokenLimit: Int = AppState.defaultContextTokenLimit
 
   var gatewayBaseURL: String = ""
@@ -138,20 +129,15 @@ final class AppState {
   var gatewayPricePerMillion: Double = 0
 
   // MARK: - Services
-  let ollamaService: OllamaService
   let gatewayService: GatewayService
 
   init() {
     let defaults = UserDefaults.standard
-    let savedOllamaURL =
-      defaults.string(forKey: DefaultsKey.ollamaBaseURL) ?? AppState.defaultOllamaBaseURL
     let savedGatewayURL = defaults.string(forKey: DefaultsKey.gatewayBaseURL) ?? ""
     let savedContextLimit =
       (defaults.object(forKey: DefaultsKey.contextTokenLimit) as? Int)
       ?? AppState.defaultContextTokenLimit
 
-    // Both services are `let`, so they have to be assigned before `self` is usable.
-    ollamaService = OllamaService(baseURL: savedOllamaURL, contextTokenLimit: savedContextLimit)
     // The API key is deliberately NOT read here. `SecItemCopyMatching` blocks the
     // calling thread, and when the keychain ACL does not match the running binary —
     // after a re-sign, an OS migration, a restore from backup, or simply a local
@@ -160,7 +146,6 @@ final class AppState {
     // by `loadGatewayCredentials()` once the UI is up instead.
     gatewayService = GatewayService(baseURL: savedGatewayURL, apiKey: "")
 
-    ollamaBaseURL = savedOllamaURL
     gatewayBaseURL = savedGatewayURL
     contextTokenLimit = savedContextLimit
     temperature = (defaults.object(forKey: DefaultsKey.temperature) as? Double) ?? temperature
@@ -250,8 +235,6 @@ final class AppState {
   /// Selects a model by name on the active backend, if it is available.
   private func selectModel(named name: String) {
     switch activeBackend {
-    case .ollama:
-      if let match = ollamaModels.first(where: { $0.name == name }) { selectedOllamaModel = match }
     case .gateway:
       if let match = gatewayModels.first(where: { $0.id == name }) { selectedGatewayModel = match }
     case .mlx:
@@ -405,32 +388,6 @@ final class AppState {
       if !gatewayBaseURL.isEmpty {
         self.error = error.localizedDescription
       }
-    }
-  }
-
-  // MARK: - Ollama model loading
-
-  func refreshOllamaModels(reportError: Bool = false) async {
-    isLoadingModels = true
-    if reportError { error = nil }
-    defer { isLoadingModels = false }
-
-    do {
-      let models = try await ollamaService.fetchModels()
-      ollamaReachable = true
-      ollamaModels = models
-      if selectedOllamaModel == nil
-        || !models.contains(where: { $0.name == selectedOllamaModel?.name })
-      {
-        selectedOllamaModel = models.first
-      }
-    } catch OllamaError.unreachable {
-      ollamaReachable = false
-      ollamaModels = []
-      if reportError { error = String(localized: "error.ollama.not_running") }
-    } catch {
-      ollamaReachable = false
-      if reportError { self.error = error.localizedDescription }
     }
   }
 
@@ -649,9 +606,6 @@ final class AppState {
   /// The model the current selection resolves to.
   private func currentModelRef() throws -> ModelRef {
     switch activeBackend {
-    case .ollama:
-      guard let model = selectedOllamaModel else { throw SendError.noModel(.ollama) }
-      return ModelRef(backend: .ollama, model: model.name)
     case .mlx:
       guard let loaded = MLXService.shared.loadedModelId else { throw SendError.noModel(.mlx) }
       return ModelRef(backend: .mlx, model: loaded)
@@ -663,7 +617,6 @@ final class AppState {
 
   private func service(for backend: AIBackend) -> ChatBackend {
     switch backend {
-    case .ollama: return ollamaService
     case .mlx: return MLXService.shared
     case .gateway: return gatewayService
     }
@@ -678,7 +631,7 @@ final class AppState {
   /// "retry with" pickers. Image models are excluded — they answer a prompt with a
   /// picture, which is not a comparable reply.
   var availableModels: [ModelRef] {
-    var refs = ollamaModels.map { ModelRef(backend: .ollama, model: $0.name) }
+    var refs: [ModelRef] = []
     if let loaded = MLXService.shared.loadedModelId {
       refs.append(ModelRef(backend: .mlx, model: loaded))
     }
@@ -818,15 +771,10 @@ final class AppState {
 
   func applySettings() async {
     let defaults = UserDefaults.standard
-    defaults.set(ollamaBaseURL, forKey: DefaultsKey.ollamaBaseURL)
     defaults.set(temperature, forKey: DefaultsKey.temperature)
     defaults.set(systemPrompt, forKey: DefaultsKey.systemPrompt)
     defaults.set(contextTokenLimit, forKey: DefaultsKey.contextTokenLimit)
     defaults.set(gatewayPricePerMillion, forKey: DefaultsKey.gatewayPricePerMillion)
-
-    await ollamaService.updateBaseURL(ollamaBaseURL)
-    await ollamaService.updateContextTokenLimit(contextTokenLimit)
-    await refreshOllamaModels(reportError: true)
   }
 
   func applyGatewaySettings(baseURL: String, apiKey: String) async {

@@ -118,7 +118,6 @@ struct Chat42App: App {
       Divider()
       Button(String(localized: "menu.refresh_models")) {
         Task {
-          await appState.refreshOllamaModels()
           if !appState.gatewayBaseURL.isEmpty {
             await appState.refreshGatewayModels()
           }

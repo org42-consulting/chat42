@@ -29,7 +29,7 @@ APP="${UNIT}/build/Chat42.app"
 BUNDLE_ID="com.chat42.Chat42"
 SHOTS="${CHAT42_SHOTS:-/tmp/chat42-shots}"
 MOCK_PORT="${CHAT42_MOCK_PORT:-11500}"
-MOCK_RECORD="${CHAT42_MOCK_RECORD:-/tmp/ollama-requests.jsonl}"
+MOCK_RECORD="${CHAT42_MOCK_RECORD:-/tmp/gateway-requests.jsonl}"
 STATE_DIR="/tmp/chat42-driver-state"
 STORE="${HOME}/Library/Application Support/Chat42/conversations.json"
 
@@ -193,33 +193,30 @@ cmd_menuitems() {
 
 # --- Mock backend ----------------------------------------------------------
 #
-# Ollama with zero models pulled cannot answer anything, and a real model makes
-# assertions fuzzy ("was the document in context, or did the model just guess?").
-# The mock records exactly what Chat42 sent, which is the thing worth asserting.
+# A real gateway model makes assertions fuzzy ("was the document in context, or
+# did the model just guess?"). The mock records exactly what Chat42 sent, which
+# is the thing worth asserting.
 
 cmd_mock_start() {
-  pkill -f mock-ollama.py 2>/dev/null || true
+  pkill -f mock-gateway.py 2>/dev/null || true
   : > "${MOCK_RECORD}"
-  nohup python3 "${UNIT}/scripts/mock-ollama.py" --port "${MOCK_PORT}" --record "${MOCK_RECORD}" \
-    > /tmp/mock-ollama.log 2>&1 &
+  nohup python3 "${UNIT}/scripts/mock-gateway.py" --port "${MOCK_PORT}" --record "${MOCK_RECORD}" \
+    > /tmp/mock-gateway.log 2>&1 &
   # Poll rather than sleep-then-check: a single probe after a fixed sleep is
   # racy, and this failed intermittently on exactly that.
   local up=0
   for _ in $(seq 1 20); do
-    if curl -sf --max-time 2 "http://127.0.0.1:${MOCK_PORT}/api/tags" >/dev/null 2>&1; then
+    if curl -sf --max-time 2 "http://127.0.0.1:${MOCK_PORT}/v1/models" >/dev/null 2>&1; then
       up=1; break
     fi
     sleep 0.5
   done
-  [ "${up}" = 1 ] || die "mock did not come up; see /tmp/mock-ollama.log"
-  # Point the app at it. Save the outgoing value first so `restore` can undo it.
-  save_ollama_url
-  defaults write "${BUNDLE_ID}" ollamaBaseURL -string "http://127.0.0.1:${MOCK_PORT}"
-  echo "mock on :${MOCK_PORT}, recording ${MOCK_RECORD}; app pointed at it (relaunch to pick up)"
+  [ "${up}" = 1 ] || die "mock did not come up; see /tmp/mock-gateway.log"
+  echo "mock on :${MOCK_PORT}, recording ${MOCK_RECORD} (relaunch to pick up)"
 }
 
 cmd_mock_stop() {
-  pkill -f mock-ollama.py 2>/dev/null && echo "mock stopped" || echo "mock not running"
+  pkill -f mock-gateway.py 2>/dev/null && echo "mock stopped" || echo "mock not running"
 }
 
 cmd_requests() {
@@ -231,10 +228,12 @@ lines = [l for l in open(path) if l.strip()]
 print(f"{len(lines)} request(s) recorded")
 for i, line in enumerate(lines, 1):
     r = json.loads(line)
-    opts = r.get("options") or {}
-    print(f"--- request {i}  model={r.get('model')}  num_ctx={opts.get('num_ctx')}")
+    print(f"--- request {i}  model={r.get('model')}")
     for m in r.get("messages", []):
-        print(f"    [{m.get('role')}] {m.get('content','')!r}")
+        content = m.get("content")
+        if isinstance(content, list):
+            content = " ".join(p.get("text", "") for p in content)
+        print(f"    [{m.get('role')}] {content!r}")
 PY
 }
 
@@ -254,18 +253,18 @@ cmd_backup() {
     return 0
   fi
   [ -f "${STORE}" ] && cp "${STORE}" "${STATE_DIR}/conversations.json" && echo "backed up conversations.json" || echo "no store to back up"
-  save_ollama_url
+  save_gateway_url
 }
 
 # Never record the mock as the "original" URL — that is how restore ended up
 # leaving the app pointed at a server that is no longer running.
-save_ollama_url() {
+save_gateway_url() {
   local current
-  current="$(defaults read "${BUNDLE_ID}" ollamaBaseURL 2>/dev/null || true)"
+  current="$(defaults read "${BUNDLE_ID}" gatewayBaseURL 2>/dev/null || true)"
   case "${current}" in
     *":${MOCK_PORT}"*) echo "  (current URL is the mock; keeping previously saved original)" ;;
-    "") : > "${STATE_DIR}/ollamaBaseURL" ;;
-    *) printf '%s' "${current}" > "${STATE_DIR}/ollamaBaseURL" ;;
+    "") : > "${STATE_DIR}/gatewayBaseURL" ;;
+    *) printf '%s' "${current}" > "${STATE_DIR}/gatewayBaseURL" ;;
   esac
 }
 
@@ -276,13 +275,13 @@ cmd_restore() {
     cp "${STATE_DIR}/conversations.json" "${STORE}"
     echo "restored conversations.json"
   fi
-  if [ -s "${STATE_DIR}/ollamaBaseURL" ]; then
-    defaults write "${BUNDLE_ID}" ollamaBaseURL -string "$(cat "${STATE_DIR}/ollamaBaseURL")"
-    echo "restored ollamaBaseURL=$(cat "${STATE_DIR}/ollamaBaseURL")"
+  if [ -s "${STATE_DIR}/gatewayBaseURL" ]; then
+    defaults write "${BUNDLE_ID}" gatewayBaseURL -string "$(cat "${STATE_DIR}/gatewayBaseURL")"
+    echo "restored gatewayBaseURL=$(cat "${STATE_DIR}/gatewayBaseURL")"
   fi
   cmd_mock_stop
   # Consume the snapshot, so the next session's `backup` takes a fresh one.
-  rm -f "${STATE_DIR}/conversations.json" "${STATE_DIR}/ollamaBaseURL"
+  rm -f "${STATE_DIR}/conversations.json" "${STATE_DIR}/gatewayBaseURL"
 }
 
 cmd_quit() {
@@ -332,7 +331,7 @@ Commands:
   menu <Menu> <Item>          click a menu item
   submenu <Menu> <Item> <Sub> click a nested item
 
-  mock-start / mock-stop      recording Ollama stand-in; points app at it
+  mock-start / mock-stop      recording gateway stand-in; points app at it
   requests                    dump what the app actually sent
 
   backup / restore            protect (and put back) the user's real data

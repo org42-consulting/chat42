@@ -1,53 +1,15 @@
 import Foundation
 
 enum AIBackend: String, Codable, CaseIterable, Hashable {
-  case ollama = "Ollama"
   case mlx = "MLX"
   case gateway = "Gateway"
 
   var systemImage: String {
     switch self {
-    case .ollama: return "server.rack"
     case .mlx: return "apple.terminal"
     case .gateway: return "globe"
     }
   }
-}
-
-struct OllamaModelInfo: Codable, Hashable, Identifiable {
-  var id: String { name }
-  let name: String
-  let modifiedAt: String?
-  let size: Int64?
-  let digest: String?
-
-  enum CodingKeys: String, CodingKey {
-    case name
-    case modifiedAt = "modified_at"
-    case size
-    case digest
-  }
-
-  var displayName: String {
-    // "llama3.2:latest" → "llama3.2"
-    name.components(separatedBy: ":").first ?? name
-  }
-
-  var tag: String {
-    name.components(separatedBy: ":").last ?? "latest"
-  }
-
-  var sizeFormatted: String {
-    guard let size else { return "" }
-    let gb = Double(size) / 1_073_741_824
-    if gb >= 1 { return String(format: "%.1f GB", gb) }
-    let mb = Double(size) / 1_048_576
-    return String(format: "%.0f MB", mb)
-  }
-}
-
-struct OllamaTagsResponse: Codable {
-  let models: [OllamaModelInfo]
 }
 
 struct MLXModelInfo: Hashable, Identifiable {

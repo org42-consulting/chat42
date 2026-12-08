@@ -40,7 +40,6 @@ struct ContentView: View {
     .navigationSplitViewStyle(.balanced)
     .preferredColorScheme(preferredColorScheme)
     .task {
-      await state.refreshOllamaModels()
       // Without this the Gateway backend shows "Offline" with an empty model list on
       // every launch until the user opens Settings or hits refresh by hand.
       if !state.gatewayBaseURL.isEmpty {

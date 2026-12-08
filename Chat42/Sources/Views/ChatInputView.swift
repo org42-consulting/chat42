@@ -238,7 +238,6 @@ struct ChatInputView: View {
 
   private var selectedModelLabel: String? {
     switch state.activeBackend {
-    case .ollama: return state.selectedOllamaModel.map { "Ollama · \($0.displayName)" }
     case .mlx:
       return mlxService.loadedModelId.map { "MLX · \($0.components(separatedBy: "/").last ?? $0)" }
     case .gateway: return state.selectedGatewayModel.map { "Gateway · \($0.displayName)" }

@@ -10,8 +10,6 @@
 "sidebar.empty.title" = "No conversations yet";
 "sidebar.empty.button" = "New Chat";
 "sidebar.settings" = "Settings";
-"sidebar.ollama.online" = "Ollama";
-"sidebar.ollama.offline" = "Offline";
 
 /* Chat */
 "chat.new" = "New Chat";
@@ -37,12 +35,6 @@
 /* Model selector */
 "model.backend.label" = "Backend";
 "model.refresh.help" = "Refresh models";
-"model.ollama.not_running" = "Ollama not running";
-"model.ollama.no_models" = "No models installed";
-"model.ollama.open_docs" = "Open Ollama docs";
-"model.ollama.no_models_short" = "No models";
-"model.ollama.offline" = "Offline";
-"model.ollama.select" = "Select model";
 "model.mlx.select" = "Select MLX model";
 
 /* Messages */
@@ -67,12 +59,11 @@
 
 /* Menu */
 "menu.new_chat" = "New Chat";
-"menu.refresh_models" = "Refresh Ollama Models";
+"menu.refresh_models" = "Refresh Models";
 "menu.model" = "Model";
 
 /* Settings tabs */
 "settings.tab.general" = "General";
-"settings.tab.ollama" = "Ollama";
 "settings.tab.mlx" = "MLX";
 "settings.tab.appearance" = "Appearance";
 "settings.done" = "Done";
@@ -83,18 +74,6 @@
 "settings.general.system_prompt.hint" = "Applied to new conversations.";
 "settings.general.temperature.label" = "Temperature";
 "settings.general.temperature.hint" = "Higher = more creative, lower = more deterministic";
-
-/* Settings – Ollama */
-"settings.ollama.section.connection" = "Connection";
-"settings.ollama.base_url" = "Base URL";
-"settings.ollama.base_url.placeholder" = "http://localhost:11434";
-"settings.ollama.status.label" = "Status";
-"settings.ollama.status.connected" = "Connected";
-"settings.ollama.status.unreachable" = "Not reachable";
-"settings.ollama.test_connection" = "Test Connection";
-"settings.ollama.installed_models" = "Installed Models (%lld)";
-"settings.ollama.start_hint" = "Start Ollama first: ollama serve";
-"settings.ollama.pull_hint" = "No models installed. Run: ollama pull llama3.2";
 
 /* Settings – MLX */
 "settings.mlx.section.title" = "Apple MLX";
@@ -118,11 +97,9 @@
 "settings.appearance.dark" = "Dark";
 
 /* App state errors */
-"error.ollama.not_running" = "Ollama is not running. Start it with: ollama serve";
-"error.no_ollama_model" = "No Ollama model selected.";
 "error.no_mlx_model" = "No MLX model loaded. Go to Settings → MLX to load a model.";
 "error.generic" = "Error: %@";
-"error.mlx_no_images" = "MLX does not support image attachments. Use Ollama or Gateway with a vision model.";
+"error.mlx_no_images" = "MLX does not support image attachments. Use a gateway model with vision support instead.";
 
 /* MLX errors */
 "error.mlx.not_supported" = "MLX requires Apple Silicon (M1+). Direct inference unavailable.";
@@ -130,12 +107,6 @@
 "error.mlx.load_failed" = "Failed to load model: %@";
 "mlx.status.preparing" = "Preparing model…";
 "mlx.status.ready" = "Ready";
-
-/* Ollama errors */
-"error.ollama.unreachable" = "Cannot reach Ollama at %@. Is it running?";
-"error.ollama.invalid_response" = "Invalid response from Ollama";
-"error.ollama.api_error" = "Ollama error: %@";
-"error.ollama.decoding" = "Decoding error: %@";
 
 /* MLX model descriptions. Size is rendered from MLXModelInfo.approximateSizeGB,
    so keep it out of the prose here. */
@@ -171,6 +142,7 @@
 "settings.gateway.api_key.hint" = "Stored securely in the system Keychain.";
 "settings.gateway.api_key.show" = "Show API key";
 "settings.gateway.api_key.hide" = "Hide API key";
+"settings.gateway.status.label" = "Status";
 "settings.gateway.status.connected" = "Connected";
 "settings.gateway.status.disconnected" = "Not connected";
 "settings.gateway.test_connection" = "Test Connection";
@@ -240,7 +212,7 @@
 "export.attachments" = "Attachments";
 /* Added: context budget */
 "settings.general.context.label" = "Context size";
-"settings.general.context.hint" = "How much history to send. Older turns are dropped past this; also sets Ollama's num_ctx.";
+"settings.general.context.hint" = "How much history to send. Older turns are dropped past this.";
 
 
 /* Added: prompt presets */
@@ -337,14 +309,12 @@
 
 /* Help – Backends */
 "help.backends.title" = "Backends";
-"help.backends.lead" = "Three kinds of backend, chosen in the bar above a transcript or from the Model menu. The choice is remembered between launches, and every conversation records which model actually served it.";
-"help.backends.ollama" = "Ollama";
-"help.backends.ollama.detail" = "Models you have pulled with the `ollama` command, served over HTTP — `http://localhost:11434` unless you change it. Chat42 lists whatever Ollama reports, and sends images to the models that accept them.";
+"help.backends.lead" = "Two kinds of backend, chosen in the bar above a transcript or from the Model menu. The choice is remembered between launches, and every conversation records which model actually served it.";
 "help.backends.mlx" = "MLX";
 "help.backends.mlx.detail" = "Apple's own framework, running the model directly on Apple Silicon. Models come from a curated list, are downloaded from Hugging Face, and stay on this Mac. One is loaded at a time. Needs an M-series chip; there is no Intel fallback.";
 "help.backends.gateway" = "Gateway";
 "help.backends.gateway.detail" = "Any OpenAI-compatible endpoint — LiteLLM, OpenAI, OpenRouter, Jan. The model list is whatever the endpoint returns from `/v1/models`. Models that generate images are listed under their own heading, because they answer with a picture instead of text.";
-"help.backends.note" = "MLX will not take image attachments. Send those to Ollama, or to a gateway model that accepts vision input.";
+"help.backends.note" = "MLX will not take image attachments. Send those to a gateway model that accepts vision input.";
 
 /* Help – Conversations */
 "help.conv.title" = "Conversations";
@@ -397,7 +367,7 @@
 "help.att.followup" = "Follow-up questions";
 "help.att.followup.detail" = "Extracted text stays with the turn it arrived on and is sent again on later turns, so a second question about a document still reaches the model with the document. Image bytes are kept only for the session: after a relaunch the chip is still in the transcript and the picture is gone.";
 "help.att.vision" = "Images";
-"help.att.vision.detail" = "Sent to Ollama and to gateway models that accept vision input. MLX refuses them and says so.";
+"help.att.vision.detail" = "Sent to gateway models that accept vision input. MLX refuses them and says so.";
 "help.att.note" = "The bytes of a file you attach are never written to disk. Only the text pulled out of it is, and only as part of the conversation.";
 
 /* Help – Pinned documents */
@@ -423,7 +393,7 @@
 "help.cmp.scope" = "Per conversation";
 "help.cmp.scope.detail" = "Comparison is set on the conversation and survives a relaunch. No comparison turns it off.";
 "help.cmp.offered" = "What is offered";
-"help.cmp.offered.detail" = "Every model that could answer right now: installed Ollama models, the loaded MLX model, and the gateway's chat models. Image models are left out, since a picture is not a comparable reply.";
+"help.cmp.offered.detail" = "Every model that could answer right now: the loaded MLX model and the gateway's chat models. Image models are left out, since a picture is not a comparable reply.";
 
 /* Help – Presets */
 "help.preset.title" = "Presets";
@@ -457,20 +427,16 @@
 "help.ctx.estimate.detail" = "About four characters to a token, deliberately erring high. No provider exposes a token counter locally, so treat the number as advisory rather than exact.";
 "help.ctx.cost" = "Cost";
 "help.ctx.cost.detail" = "Set a price per million tokens in Settings ▸ Gateway and an estimate appears beside the meter for gateway conversations. Left at 0 nothing is shown — pricing is per model and it changes, so Chat42 will not guess one for you.";
-"help.ctx.ollama" = "Ollama";
-"help.ctx.ollama.detail" = "The same setting is sent as `num_ctx`. Ollama's own default is small enough to truncate a long chat on a model whose real window is far larger, so raising the context size here is what lets a model use all of it.";
 
 /* Help – Settings */
 "help.set.title" = "Settings";
-"help.set.lead" = "`⌘,` or the gear at the foot of the sidebar. Six panes. Changes apply when you press Done, and also when you simply close the window.";
+"help.set.lead" = "`⌘,` or the gear at the foot of the sidebar. Five panes. Changes apply when you press Done, and also when you simply close the window.";
 "help.set.general" = "General";
 "help.set.general.detail" = "The system prompt applied to new conversations, the temperature — higher is more inventive, lower more predictable — and the context size.";
 "help.set.presets" = "Presets";
 "help.set.presets.detail" = "Named prompts, with the model and temperature that go with them. See Presets.";
-"help.set.ollama" = "Ollama";
-"help.set.ollama.detail" = "The base URL, a Test Connection button, and the models Ollama reports as installed. If that list is empty, pull one: `ollama pull llama3.2`.";
 "help.set.gateway" = "Gateway";
-"help.set.gateway.detail" = "The base URL and API key, an optional price per million tokens, and the model list. The buttons under Compatible Gateways fill in the URL for LiteLLM, OpenAI, or Ollama. The key is stored in the macOS Keychain and never in preferences.";
+"help.set.gateway.detail" = "The base URL and API key, an optional price per million tokens, and the model list. The buttons under Compatible Gateways fill in the URL for LiteLLM or OpenAI. The key is stored in the macOS Keychain and never in preferences.";
 "help.set.mlx" = "MLX";
 "help.set.mlx.detail" = "The model list, smallest first, from about 350 MB to 40 GB. Each row downloads, loads, and deletes on its own, a download in progress can be cancelled, and Load last model at launch restores whatever was in use when you quit.";
 "help.set.appearance" = "Appearance";
@@ -505,20 +471,18 @@
 "help.priv.keychain.detail" = "The gateway key lives in the macOS Keychain, never in preferences. It is read shortly after launch rather than during it, so a keychain prompt appears over a running app instead of holding up the first frame.";
 "help.priv.attachments" = "Attachments";
 "help.priv.attachments.detail" = "The bytes of a file you attach never reach disk. The text extracted from it does, as part of the conversation, because that is what makes a follow-up question work.";
-"help.priv.local" = "Local backends";
-"help.priv.local.detail" = "Ollama and MLX answer on this Mac. Nothing you type leaves it.";
+"help.priv.local" = "Local backend";
+"help.priv.local.detail" = "MLX answers on this Mac. Nothing you type leaves it.";
 "help.priv.remote" = "Gateways";
 "help.priv.remote.detail" = "A gateway is somebody else's server, including one on `localhost` that forwards to a remote API. What you send there is subject to whatever policy applies at the other end, not to this one.";
 
 /* Help – Troubleshooting */
 "help.tr.title" = "Troubleshooting";
 "help.tr.lead" = "What the messages mean, and what to do about them.";
-"help.tr.ollama_down" = "Ollama is not running";
-"help.tr.ollama_down.detail" = "Start it with `ollama serve`, then check the URL in Settings ▸ Ollama and press Test Connection.";
 "help.tr.no_models" = "No models installed";
-"help.tr.no_models.detail" = "Pull one on the Ollama side: `ollama pull llama3.2`. The list picks it up by itself, or immediately with ⇧⌘R.";
+"help.tr.no_models.detail" = "A gateway returns its model list from `/v1/models`. Check the URL and API key in Settings ▸ Gateway, press Test Connection, or refresh the list with ⇧⌘R.";
 "help.tr.mlx_intel" = "MLX requires Apple Silicon";
-"help.tr.mlx_intel.detail" = "There is no Intel path for MLX. On an Intel Mac, use Ollama or a gateway instead.";
+"help.tr.mlx_intel.detail" = "There is no Intel path for MLX. On an Intel Mac, use a gateway instead.";
 "help.tr.mlx_load" = "An MLX model will not load";
 "help.tr.mlx_load.detail" = "A model has to finish downloading before it can load, and a large one needs the memory to match — the 70B entry is 40 GB on disk and wants considerably more than that free.";
 "help.tr.gateway_auth" = "Authentication failed";

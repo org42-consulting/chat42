@@ -7,6 +7,24 @@
   CFBundleShortVersionString in Chat42/Resources/Info.plist.
 -->
 
+## Version 1.5.0
+
+### Changed
+
+- **Ollama support is gone.** The backend is no longer part of the app: the Ollama
+  service, its settings pane, and every "Ollama" string have been removed, leaving
+  MLX and Gateway. The Context size setting no longer mirrors anything into
+  `num_ctx` — it trims history, which is all it ever did for Gateway and MLX.
+- **Gateway is the default backend.** It works on any Mac, unlike MLX which needs
+  Apple Silicon. A saved "Ollama" preference falls back to Gateway on launch, and
+  conversations stored with that backend read as Gateway.
+
+### Development
+
+- The recording mock is now a gateway stand-in (`scripts/mock-gateway.py`, speaking
+  `/v1/models` and streaming `/v1/chat/completions`), replacing the Ollama-shaped
+  one; `LivePipelineTests` and the run-chat42 driver moved with it.
+
 ## Version 1.4.2
 
 ### Fixed

@@ -44,15 +44,15 @@ and ad-hoc otherwise.
 D=.claude/skills/run-chat42/driver.sh
 
 $D backup          # ALWAYS FIRST — snapshots the user's real conversations + settings
-$D mock-start      # recording Ollama stand-in; points the app at it
+$D mock-start      # recording gateway stand-in
 $D launch          # kills stale copies, launches THIS bundle by absolute path
 ```
 
 Then drive it. Everything below is a real transcript from this machine:
 
 ```sh
-$D menuitems Model                 # -> Ollama, MLX, Gateway, ..., Regenerate
-$D menu Model Ollama               # switch backend
+$D menuitems Model                 # -> MLX, Gateway, ..., Regenerate
+$D menu Model Gateway              # switch backend
 $D shortcut n command              # ⌘N new chat
 $D send "driver smoke test"        # type + Return
 $D requests                        # what the app actually put on the wire
@@ -60,7 +60,7 @@ $D requests                        # what the app actually put on the wire
 
 ```
 1 request(s) recorded
---- request 1  model=mock:latest  num_ctx=8192
+--- request 1  model=mock-model
     [system] 'You are a helpful AI assistant.'
     [user] 'driver smoke test'
 ```
@@ -80,7 +80,7 @@ dialog (see Gotchas).
 When finished:
 
 ```sh
-$D restore         # quits app, puts conversations.json + ollamaBaseURL back, stops mock
+$D restore         # quits app, puts conversations.json + gatewayBaseURL back, stops mock
 ```
 
 ### Asserting on behaviour
@@ -92,8 +92,8 @@ not on model output — that is also why the mock exists rather than a real mode
 For the same checks as a repeatable test suite, see `Tests/Chat42Tests/LivePipelineTests.swift`:
 
 ```sh
-./scripts/mock-ollama.py --port 11500 --record /tmp/ollama-requests.jsonl &
-CHAT42_MOCK_OLLAMA=http://127.0.0.1:11500 swift test --filter LivePipelineTests
+./scripts/mock-gateway.py --port 11500 --record /tmp/gateway-requests.jsonl &
+CHAT42_MOCK_GATEWAY=http://127.0.0.1:11500 swift test --filter LivePipelineTests
 ```
 
 ## Run — human path
@@ -107,7 +107,7 @@ Use the absolute path, never `open -b com.chat42.Chat42` — see Gotchas.
 ## Test
 
 ```sh
-swift test                                                    # 81 tests, 5 skipped without the mock
+swift test                                                    # 99 tests, 4 skipped without the mock
 swift format lint --recursive --strict Chat42/Sources Tests
 ./scripts/check-localization.sh
 ```
@@ -151,12 +151,12 @@ binary, which includes **every ad-hoc rebuild**, since each build has a new cdha
 Choosing Deny is harmless for testing: the app just runs without a gateway API key.
 
 **The app remembers its backend.** `activeBackend` is persisted, so it may reopen on
-Gateway and never touch your mock Ollama — a send will fail with
-`Error: Authentication failed` instead. Run `$D menu Model Ollama` after launching.
+MLX and never touch your mock gateway — a send will fail with a "no model" error
+instead. Run `$D menu Model Gateway` after launching.
 
-**Ollama with zero models pulled answers nothing.** `/api/tags` returns an empty
+**A gateway with an empty model list answers nothing.** `/v1/models` returns an empty
 list, so no model can be selected and nothing sends. Use `$D mock-start` rather than
-pulling a multi-gigabyte model.
+configuring a real endpoint.
 
 **Driving the app writes to the user's real data.** `AppState` persists to
 `~/Library/Application Support/Chat42/conversations.json`, and `LivePipelineTests`
@@ -174,7 +174,7 @@ round-trip by comparing before/after:
 
 ```sh
 python3 -c "import json,os;p=os.path.expanduser('~/Library/Application Support/Chat42/conversations.json');print(len(json.load(open(p))),'conv')"
-defaults read com.chat42.Chat42 ollamaBaseURL
+defaults read com.chat42.Chat42 gatewayBaseURL
 ```
 
 **Localized strings resolve differently in tests.** `String(localized:)` returns the
@@ -196,7 +196,7 @@ those files lives in `Chat42/ENTITLEMENTS.md`.
 | `$D windows` prints nothing, process alive | Modal keychain dialog — look at the screen, click Deny. |
 | Screenshot is of Slack/another app | Something stole focus. `$D shot` re-fronts first; if it persists, close the offender. |
 | Two Chat42 icons in the Dock | A stale `/Applications/Chat42.app` got launched by name. `pkill -x Chat42`, relaunch via `$D launch`. |
-| `$D requests` shows 0 after sending | App is on the Gateway backend. `$D menu Model Ollama`. |
+| `$D requests` shows 0 after sending | App is on the MLX backend. `$D menu Model Gateway`. |
 | `mock did not come up` | Port busy: `lsof -nP -iTCP:11500 -sTCP:LISTEN`, then `$D mock-stop`. |
 | `error: Dependencies could not be resolved ... swift-jinja ... tools version (6.0)` | Toolchain older than Swift 6.0. `sudo xcode-select -s` a newer Xcode. |
 | `unable to invoke subcommand: swift-format` | Same cause — `swift format` ships with Swift 6.0+. |

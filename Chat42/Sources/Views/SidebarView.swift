@@ -227,11 +227,6 @@ struct SidebarView: View {
       .buttonStyle(.plain)
       Spacer()
       HStack(spacing: 8) {
-        statusDot(
-          reachable: state.ollamaReachable,
-          onLabel: String(localized: "sidebar.ollama.online"),
-          offLabel: String(localized: "sidebar.ollama.offline"))
-
         if state.activeBackend == .gateway || state.gatewayReachable {
           statusDot(
             reachable: state.gatewayReachable,

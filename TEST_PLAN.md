@@ -34,8 +34,6 @@ the SwiftUI layer, and MLX inference. Those are the manual checks below.
 
 ### Backends
 
-- [ ] **Ollama**: models list; a reply streams; stopping mid-reply keeps the partial
-      text; with Ollama stopped, the sidebar dot goes red and the error names Ollama.
 - [ ] **MLX** (Apple Silicon): download a small model, watch progress, **cancel a
       download mid-flight and confirm it stops**; load; reply streams; unload.
 - [ ] **Gateway**: models list; a reply streams; a reasoning-tier model that rejects
@@ -46,8 +44,7 @@ the SwiftUI layer, and MLX inference. Those are the manual checks below.
 
 - [ ] Attach a PDF, ask about it, then ask a **follow-up** — the model still knows
       the contents.
-- [ ] Send a long chat to Ollama and confirm early turns are not silently lost at
-      4096 tokens.
+- [ ] Send a long chat and confirm early turns are not silently lost.
 - [ ] Start a reply in chat A, switch to chat B, and **type and send there** while A
       is still streaming.
 - [ ] Ask for a long reply (~1000 words) and confirm it renders smoothly to the end.
@@ -58,7 +55,7 @@ the SwiftUI layer, and MLX inference. Those are the manual checks below.
 ### Localization
 
 - [ ] Run the app in Dutch (`Chat42.app/Contents/MacOS/Chat42 -AppleLanguages '(nl)'`).
-- [ ] Stop Ollama and confirm the error is **Dutch**, not English.
+- [ ] Stop the gateway and confirm the error is **Dutch**, not English.
 - [ ] Untitled chats are not labelled "New Chat".
 - [ ] MLX model descriptions are translated.
 

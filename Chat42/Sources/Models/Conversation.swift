@@ -32,7 +32,7 @@ final class Conversation: Identifiable, Hashable {
     title: String = "",
     messages: [Message] = [],
     modelName: String = "",
-    backend: AIBackend = .ollama,
+    backend: AIBackend = .gateway,
     createdAt: Date = .now,
     updatedAt: Date = .now,
     presetId: UUID? = nil,
@@ -141,7 +141,9 @@ struct ConversationDTO: Codable {
     title = (try? c.decode(String.self, forKey: .title)) ?? ""
     messages = (try? c.decode([MessageDTO].self, forKey: .messages)) ?? []
     modelName = (try? c.decode(String.self, forKey: .modelName)) ?? ""
-    backend = (try? c.decode(AIBackend.self, forKey: .backend)) ?? .ollama
+    // The enum case no longer exists after Ollama was removed, so a conversation
+    // written by an older build carrying "Ollama" decodes through this fallback.
+    backend = (try? c.decode(AIBackend.self, forKey: .backend)) ?? .gateway
     createdAt = (try? c.decode(Date.self, forKey: .createdAt)) ?? .now
     updatedAt = (try? c.decode(Date.self, forKey: .updatedAt)) ?? .now
     presetId = try? c.decode(UUID.self, forKey: .presetId)

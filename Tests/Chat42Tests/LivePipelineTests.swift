@@ -7,14 +7,14 @@ import XCTest
 ///
 /// The unit tests cover `ContextBuilder` in isolation; this covers the chain that
 /// matters in practice — `sendMessage` → `appendUserMessage` → `ContextBuilder` →
-/// `OllamaService` → HTTP body — which is where the "attachments are forgotten
+/// `GatewayService` → HTTP body — which is where the "attachments are forgotten
 /// after one turn" bug lived.
 ///
-/// Skipped unless `CHAT42_MOCK_OLLAMA` names the base URL, so CI is unaffected:
+/// Skipped unless `CHAT42_MOCK_GATEWAY` names the base URL, so CI is unaffected:
 ///
-///     ./scripts/mock-ollama.py --port 11500 --record /tmp/ollama-requests.jsonl &
-///     CHAT42_MOCK_OLLAMA=http://127.0.0.1:11500 \
-///     CHAT42_MOCK_RECORD=/tmp/ollama-requests.jsonl swift test
+///     ./scripts/mock-gateway.py --port 11500 --record /tmp/gateway-requests.jsonl &
+///     CHAT42_MOCK_GATEWAY=http://127.0.0.1:11500 \
+///     CHAT42_MOCK_RECORD=/tmp/gateway-requests.jsonl swift test
 @MainActor
 final class LivePipelineTests: XCTestCase {
 
@@ -23,10 +23,10 @@ final class LivePipelineTests: XCTestCase {
 
   override func setUp() async throws {
     try await super.setUp()
-    baseURL = ProcessInfo.processInfo.environment["CHAT42_MOCK_OLLAMA"]
+    baseURL = ProcessInfo.processInfo.environment["CHAT42_MOCK_GATEWAY"]
     recordPath =
-      ProcessInfo.processInfo.environment["CHAT42_MOCK_RECORD"] ?? "/tmp/ollama-requests.jsonl"
-    try XCTSkipIf(baseURL == nil, "set CHAT42_MOCK_OLLAMA to run the live pipeline tests")
+      ProcessInfo.processInfo.environment["CHAT42_MOCK_RECORD"] ?? "/tmp/gateway-requests.jsonl"
+    try XCTSkipIf(baseURL == nil, "set CHAT42_MOCK_GATEWAY to run the live pipeline tests")
     // Each test reads only the requests it caused.
     FileManager.default.createFile(atPath: recordPath, contents: Data())
   }
@@ -35,9 +35,10 @@ final class LivePipelineTests: XCTestCase {
 
   private func makeState() async -> AppState {
     let state = AppState()
-    await state.ollamaService.updateBaseURL(baseURL!)
-    state.activeBackend = .ollama
-    await state.refreshOllamaModels()
+    state.gatewayBaseURL = baseURL!
+    await state.gatewayService.update(baseURL: baseURL!, apiKey: "test")
+    state.activeBackend = .gateway
+    await state.refreshGatewayModels()
     return state
   }
 
@@ -69,7 +70,12 @@ final class LivePipelineTests: XCTestCase {
 
   private func messageContents(_ request: [String: Any]) -> [String] {
     let messages = request["messages"] as? [[String: Any]] ?? []
-    return messages.compactMap { $0["content"] as? String }
+    // Gateway content is either a plain string or an array of content parts.
+    return messages.compactMap { message in
+      if let content = message["content"] as? String { return content }
+      let parts = message["content"] as? [[String: Any]] ?? []
+      return parts.compactMap { $0["text"] as? String }.joined(separator: "\n")
+    }
   }
 
   // MARK: - The regression this release exists to fix
@@ -78,7 +84,7 @@ final class LivePipelineTests: XCTestCase {
   /// in the *second* request too — previously it was only ever in the first.
   func testAttachedDocumentIsStillPresentOnTheFollowUpTurn() async throws {
     let state = await makeState()
-    XCTAssertNotNil(state.selectedOllamaModel, "mock server should have advertised a model")
+    XCTAssertNotNil(state.selectedGatewayModel, "mock server should have advertised a model")
 
     let conversation = state.newConversation()
     state.sendMessage(
@@ -126,21 +132,6 @@ final class LivePipelineTests: XCTestCase {
     }
   }
 
-  /// `num_ctx` used to be hardcoded to 4096 regardless of the setting.
-  func testContextLimitReachesTheRequestOptions() async throws {
-    let state = await makeState()
-    state.contextTokenLimit = 16384
-    await state.ollamaService.updateContextTokenLimit(16384)
-
-    let conversation = state.newConversation()
-    state.sendMessage("hello")
-    try await waitUntilIdle(conversation)
-
-    let request = try XCTUnwrap(recordedRequests().first)
-    let options = request["options"] as? [String: Any]
-    XCTAssertEqual(options?["num_ctx"] as? Int, 16384)
-  }
-
   /// Error turns are shown in the transcript but must never be replayed as if the
   /// model had said them.
   func testErrorTurnsAreNotReplayed() async throws {
@@ -173,6 +164,6 @@ final class LivePipelineTests: XCTestCase {
     XCTAssertFalse(reply.isStreaming)
     XCTAssertFalse(reply.isError, "reply came back as an error: \(reply.content)")
     XCTAssertTrue(reply.content.contains("Recorded"), "got: \(reply.content)")
-    XCTAssertEqual(reply.modelRef?.backend, .ollama)
+    XCTAssertEqual(reply.modelRef?.backend, .gateway)
   }
 }

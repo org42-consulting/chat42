@@ -22,7 +22,7 @@ Not used by `build.sh`. It sets:
 | Entitlement | Why |
 |---|---|
 | `com.apple.security.app-sandbox` | Required for the store |
-| `com.apple.security.network.client` | Ollama, the Gateway, Hugging Face downloads |
+| `com.apple.security.network.client` | The Gateway, Hugging Face downloads |
 | `com.apple.security.files.user-selected.read-write` | Attachments come from an open panel; exports, generated images, and code snippets go out through a save panel |
 
 ### Read this before switching to it
@@ -49,8 +49,5 @@ before `AppState.init` reads `conversations.json` and before `MLXService` restor
 
 Two further consequences worth checking before submitting:
 
-- **Ollama on localhost.** The sandbox permits outbound connections with
-  `network.client`, but a store reviewer has no Ollama running, so that backend
-  cannot be demonstrated. MLX and Gateway can.
 - **Model storage.** Multi-gigabyte downloads land in the container, which is
   treated differently by Time Machine and iCloud backup than the current location.

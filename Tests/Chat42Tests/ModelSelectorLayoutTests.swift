@@ -5,13 +5,13 @@ import XCTest
 
 /// Guards the backend segmented picker in `ModelSelectorView` against a stale width.
 ///
-/// The picker used to carry `.frame(width: 160)`, sized when `AIBackend` had two
-/// cases (Ollama/MLX, 118pt). Adding `Gateway` pushed the intrinsic width to 194pt,
-/// and because SwiftUI's `.frame(width:)` sets the layout size *without clipping*,
-/// AppKit kept drawing the control at its full width centred in the 160pt slot —
-/// spilling ~17pt past each edge and overlapping the sidebar controls on the left
-/// and the model picker on the right. Nothing failed; the toolbar just rendered
-/// on top of itself.
+/// The picker used to carry `.frame(width: 160)`, sized when the backend list was
+/// shorter than today's. Adding a backend pushes the intrinsic width past whatever
+/// was pinned, and because SwiftUI's `.frame(width:)` sets the layout size
+/// *without clipping*, AppKit kept drawing the control at its full width centred in
+/// the old slot — spilling past each edge and overlapping the sidebar controls on
+/// the left and the model picker on the right. Nothing failed; the toolbar just
+/// rendered on top of itself.
 ///
 /// A layout this far inside SwiftUI is not reachable from a unit test, so the
 /// invariant is enforced where it actually broke: no hardcoded width narrower than
@@ -78,9 +78,8 @@ final class ModelSelectorLayoutTests: XCTestCase {
   @MainActor
   func testAddingABackendOutgrewTheOriginalTwoSegmentWidth() {
     let control = NSSegmentedControl()
-    control.segmentCount = 2
-    control.setLabel(AIBackend.ollama.rawValue, forSegment: 0)
-    control.setLabel(AIBackend.mlx.rawValue, forSegment: 1)
+    control.segmentCount = 1
+    control.setLabel(AIBackend.mlx.rawValue, forSegment: 0)
     control.sizeToFit()
 
     XCTAssertLessThan(

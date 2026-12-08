@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		00DCDD8E0A5852F6E0C2C2A6 /* GatewayCredentialLoadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664F96685C6B93EC3A3DB9AD /* GatewayCredentialLoadTests.swift */; };
-		057B4965609E2E86175BC85E /* OllamaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F7D51E0AF2B6E119948052 /* OllamaService.swift */; };
 		0620E5324197351E4857A9F4 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 662E96D288CCA367D0DD1750 /* HelpView.swift */; };
 		0C8A02045ED9E5C2E733DA77 /* ProductivityFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC97FF9001EB8737D1E2A9B8 /* ProductivityFeatureTests.swift */; };
 		0DCFD70A0906276D1A7002FA /* GatewayFailureMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDC9545CDB99A7153CC37AA /* GatewayFailureMapperTests.swift */; };
@@ -118,7 +117,6 @@
 		E978714EB8AA9BBA1EB04EDB /* ImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStore.swift; sourceTree = "<group>"; };
 		EDDC9545CDB99A7153CC37AA /* GatewayFailureMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayFailureMapperTests.swift; sourceTree = "<group>"; };
 		F28EF1B8C1C3D1BE1B625370 /* PresetSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetSettingsView.swift; sourceTree = "<group>"; };
-		F5F7D51E0AF2B6E119948052 /* OllamaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OllamaService.swift; sourceTree = "<group>"; };
 		F6FE3F5497B99368341F7B25 /* Chat42App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chat42App.swift; sourceTree = "<group>"; };
 		F7ADCE005CA761BFAACBDCF2 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 		FE016AA691CB8C7E69AED5FC /* PromptPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptPreset.swift; sourceTree = "<group>"; };
@@ -247,7 +245,6 @@
 				E978714EB8AA9BBA1EB04EDB /* ImageStore.swift */,
 				F7ADCE005CA761BFAACBDCF2 /* KeychainHelper.swift */,
 				AF7D9B3191FC2D4213246287 /* MLXService.swift */,
-				F5F7D51E0AF2B6E119948052 /* OllamaService.swift */,
 				84C3EE6D2DAE1CE7E00EE3F6 /* ServiceProvider.swift */,
 			);
 			path = Services;
@@ -377,7 +374,6 @@
 				70D2D083FE2621494F74DC9F /* MessageBubbleView.swift in Sources */,
 				AB6185C8B7E1E59791E22D49 /* MessageSegment.swift in Sources */,
 				B8A7DA1A21A8D10E16570B9C /* ModelSelectorView.swift in Sources */,
-				057B4965609E2E86175BC85E /* OllamaService.swift in Sources */,
 				18826D02573EA0C3FFAFAA32 /* PinnedDocument.swift in Sources */,
 				C937D10647E6A369E7391A59 /* PinnedDocumentsView.swift in Sources */,
 				BFCB4807B320C34029685EE3 /* PresetSettingsView.swift in Sources */,

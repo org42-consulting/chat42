@@ -28,30 +28,11 @@ struct ModelSelectorView: View {
       Divider().frame(height: 20)
 
       switch state.activeBackend {
-      case .ollama: ollamaModelPicker
       case .mlx: mlxModelPicker
       case .gateway: gatewayModelPicker
       }
 
-      if state.activeBackend == .ollama {
-        Button {
-          Task { await state.refreshOllamaModels() }
-        } label: {
-          Image(systemName: "arrow.clockwise")
-            .rotationEffect(state.isLoadingModels ? .degrees(360) : .zero)
-            .animation(
-              state.isLoadingModels
-                ? .linear(duration: 1).repeatForever(autoreverses: false)
-                : .default,
-              value: state.isLoadingModels
-            )
-            .font(.footnote)
-        }
-        .buttonStyle(.plain)
-        .help(String(localized: "model.refresh.help"))
-        .accessibilityLabel(Text("model.refresh.help"))
-        .disabled(state.isLoadingModels)
-      } else if state.activeBackend == .gateway {
+      if state.activeBackend == .gateway {
         Button {
           Task { await state.refreshGatewayModels() }
         } label: {
@@ -69,73 +50,6 @@ struct ModelSelectorView: View {
         .help(String(localized: "model.refresh.help"))
         .accessibilityLabel(Text("model.refresh.help"))
         .disabled(state.isLoadingGatewayModels)
-      }
-    }
-  }
-
-  // MARK: - Ollama picker
-
-  private var ollamaModelPicker: some View {
-    Group {
-      if state.ollamaModels.isEmpty {
-        Menu {
-          if !state.ollamaReachable {
-            Label(
-              String(localized: "model.ollama.not_running"), systemImage: "exclamationmark.triangle"
-            )
-          } else {
-            Label(String(localized: "model.ollama.no_models"), systemImage: "tray")
-            Divider()
-            if let docsURL = URL(string: "https://ollama.com/library") {
-              Link(String(localized: "model.ollama.open_docs"), destination: docsURL)
-            } else {
-              Text(String(localized: "model.ollama.open_docs"))
-            }
-          }
-        } label: {
-          HStack(spacing: 4) {
-            Circle()
-              .fill(state.ollamaReachable ? Color.orange : Color.red)
-              .frame(width: 6, height: 6)
-            Text(
-              state.ollamaReachable
-                ? String(localized: "model.ollama.no_models_short")
-                : String(localized: "model.ollama.offline")
-            )
-            .font(.callout)
-            Image(systemName: "chevron.down").font(.caption2)
-          }
-          .foregroundStyle(.secondary)
-        }
-        .menuStyle(.borderlessButton)
-      } else {
-        Menu {
-          ForEach(state.ollamaModels) { model in
-            Button {
-              state.selectedOllamaModel = model
-            } label: {
-              HStack {
-                Text(model.name)
-                if model.name == state.selectedOllamaModel?.name {
-                  Spacer()
-                  Image(systemName: "checkmark")
-                }
-              }
-            }
-          }
-        } label: {
-          HStack(spacing: 5) {
-            Circle().fill(Color.green).frame(width: 6, height: 6)
-            Text(state.selectedOllamaModel?.name ?? String(localized: "model.ollama.select"))
-              .font(.callout)
-              .fontWeight(.medium)
-            if let size = state.selectedOllamaModel?.sizeFormatted, !size.isEmpty {
-              Text(size).font(.caption).foregroundStyle(.secondary)
-            }
-            Image(systemName: "chevron.down").font(.caption2).foregroundStyle(.secondary)
-          }
-        }
-        .menuStyle(.borderlessButton)
       }
     }
   }

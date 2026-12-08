@@ -5,7 +5,6 @@ struct SettingsView: View {
   @Environment(AppState.self) private var state
   @Environment(MLXService.self) private var mlxService
 
-  @State private var ollamaURL: String = ""
   @State private var systemPrompt: String = ""
   @State private var temperature: Double = 0.7
   @State private var contextTokenLimit: Int = AppState.defaultContextTokenLimit
@@ -17,10 +16,6 @@ struct SettingsView: View {
   @State private var showToast: Bool = false
   @State private var toastDismissTask: Task<Void, Never>?
 
-  // Ollama test
-  @State private var isTestingOllama: Bool = false
-  @State private var ollamaTestResult: Bool? = nil
-
   // Gateway
   @State private var gatewayURL: String = ""
   @State private var gatewayAPIKey: String = ""
@@ -28,7 +23,7 @@ struct SettingsView: View {
   @State private var isTestingGateway: Bool = false
 
   enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, presets, ollama, gateway, mlx, appearance
+    case general, presets, gateway, mlx, appearance
 
     var id: Self { self }
 
@@ -36,7 +31,6 @@ struct SettingsView: View {
       switch self {
       case .general: return String(localized: "settings.tab.general")
       case .presets: return String(localized: "settings.tab.presets")
-      case .ollama: return String(localized: "settings.tab.ollama")
       case .gateway: return String(localized: "settings.tab.gateway")
       case .mlx: return String(localized: "settings.tab.mlx")
       case .appearance: return String(localized: "settings.tab.appearance")
@@ -47,7 +41,6 @@ struct SettingsView: View {
       switch self {
       case .general: return "gearshape"
       case .presets: return "text.badge.star"
-      case .ollama: return "server.rack"
       case .gateway: return "globe"
       case .mlx: return "apple.terminal"
       case .appearance: return "paintpalette"
@@ -69,7 +62,6 @@ struct SettingsView: View {
         switch selectedTab {
         case .general: generalSettings
         case .presets: PresetSettingsView().environment(state)
-        case .ollama: ollamaSettings
         case .gateway: gatewaySettings
         case .mlx: mlxSettings
         case .appearance: appearanceSettings
@@ -114,7 +106,6 @@ struct SettingsView: View {
   }
 
   private func loadFromState() {
-    ollamaURL = state.ollamaBaseURL
     systemPrompt = state.systemPrompt
     temperature = state.temperature
     contextTokenLimit = state.contextTokenLimit
@@ -266,7 +257,7 @@ struct SettingsView: View {
           }
         }
 
-        LabeledContent(String(localized: "settings.ollama.status.label")) {
+        LabeledContent(String(localized: "settings.gateway.status.label")) {
           HStack(spacing: 10) {
             HStack(spacing: 5) {
               Circle()
@@ -400,117 +391,7 @@ struct SettingsView: View {
   private let gatewayExamples: [(name: String, url: String)] = [
     (name: "LiteLLM", url: "http://localhost:4000"),
     (name: "OpenAI", url: "https://api.openai.com"),
-    (name: "Ollama", url: "http://localhost:11434"),
   ]
-
-  // MARK: - Ollama
-
-  private var ollamaSettings: some View {
-    Form {
-      Section(String(localized: "settings.ollama.section.connection")) {
-        LabeledContent(String(localized: "settings.ollama.base_url")) {
-          TextField(
-            String(localized: "settings.ollama.base_url.placeholder"),
-            text: $ollamaURL
-          )
-          .textFieldStyle(.roundedBorder)
-          .multilineTextAlignment(.leading)
-          .frame(width: 240)
-          .font(.callout)
-          .autocorrectionDisabled()
-        }
-
-        LabeledContent(String(localized: "settings.ollama.status.label")) {
-          HStack(spacing: 10) {
-            if let result = ollamaTestResult {
-              HStack(spacing: 5) {
-                Circle()
-                  .fill(result ? Color.green : Color.red)
-                  .frame(width: 7, height: 7)
-                Text(
-                  result
-                    ? String(localized: "settings.ollama.status.connected")
-                    : String(localized: "settings.ollama.status.unreachable")
-                )
-                .font(.callout)
-                .foregroundStyle(result ? .green : .red)
-              }
-              .accessibilityElement(children: .combine)
-            }
-            Button {
-              isTestingOllama = true
-              ollamaTestResult = nil
-              state.ollamaBaseURL = ollamaURL
-              state.contextTokenLimit = contextTokenLimit
-              Task {
-                await state.applySettings()
-                ollamaTestResult = state.ollamaReachable
-                isTestingOllama = false
-                presentToast(
-                  success: state.ollamaReachable,
-                  message: state.ollamaReachable
-                    ? String(localized: "settings.ollama.status.connected")
-                    : String(localized: "settings.ollama.status.unreachable")
-                )
-              }
-            } label: {
-              HStack(spacing: 4) {
-                if isTestingOllama {
-                  ProgressView()
-                    .scaleEffect(0.65)
-                    .frame(width: 12, height: 12)
-                }
-                Text("settings.ollama.test_connection")
-              }
-            }
-            .buttonStyle(.bordered)
-            .disabled(isTestingOllama || ollamaURL.isEmpty)
-          }
-        }
-      }
-
-      Section(
-        String(
-          format: String(localized: "settings.ollama.installed_models"), state.ollamaModels.count)
-      ) {
-        if state.ollamaModels.isEmpty {
-          if !state.ollamaReachable {
-            Label(
-              String(localized: "settings.ollama.start_hint"),
-              systemImage: "exclamationmark.triangle"
-            )
-            .foregroundStyle(.secondary)
-            .font(.callout)
-          } else {
-            Label(String(localized: "settings.ollama.pull_hint"), systemImage: "tray")
-              .foregroundStyle(.secondary)
-              .font(.callout)
-          }
-        } else {
-          ForEach(state.ollamaModels) { model in
-            HStack {
-              VStack(alignment: .leading, spacing: 2) {
-                Text(model.name)
-                  .font(.callout)
-                  .fontWeight(.medium)
-                if !model.sizeFormatted.isEmpty {
-                  Text(model.sizeFormatted)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-              }
-              Spacer()
-              Image(systemName: "circle.fill")
-                .font(.caption2)
-                .foregroundStyle(.green)
-                .accessibilityHidden(true)
-            }
-          }
-        }
-      }
-    }
-    .formStyle(.grouped)
-  }
 
   // MARK: - MLX
 
@@ -752,7 +633,6 @@ struct SettingsView: View {
   // MARK: - Apply
 
   private func apply() {
-    state.ollamaBaseURL = ollamaURL
     state.systemPrompt = systemPrompt
     state.temperature = temperature
     state.contextTokenLimit = contextTokenLimit

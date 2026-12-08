@@ -6,7 +6,7 @@
   NSPrivacyCollectedDataTypes is empty on purpose, and that is the accurate
   declaration: Chat42 has no backend and no analytics. Conversations are written
   only to Application Support on this Mac. Prompts do travel to whichever endpoint
-  the user configures (Ollama, a gateway) — but "collection" in this manifest means
+  the user configures (a gateway) — but "collection" in this manifest means
   data gathered by *this app's developer*, which is none. The previous version of
   this file declared UserContent and Identifiers as collected, contradicting the
   README's privacy policy and describing behaviour the app does not have.

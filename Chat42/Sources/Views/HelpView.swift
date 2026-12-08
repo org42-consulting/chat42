@@ -290,7 +290,6 @@ extension HelpTopic {
       blocks: [
         .lead("help.backends.lead"),
         .terms([
-          HelpTerm("help.backends.ollama", "help.backends.ollama.detail"),
           HelpTerm("help.backends.mlx", "help.backends.mlx.detail"),
           HelpTerm("help.backends.gateway", "help.backends.gateway.detail"),
         ]),
@@ -401,7 +400,6 @@ extension HelpTopic {
           HelpTerm("help.ctx.trim", "help.ctx.trim.detail"),
           HelpTerm("help.ctx.estimate", "help.ctx.estimate.detail"),
           HelpTerm("help.ctx.cost", "help.ctx.cost.detail"),
-          HelpTerm("help.ctx.ollama", "help.ctx.ollama.detail"),
         ]),
       ]),
 
@@ -412,7 +410,6 @@ extension HelpTopic {
         .terms([
           HelpTerm("help.set.general", "help.set.general.detail"),
           HelpTerm("help.set.presets", "help.set.presets.detail"),
-          HelpTerm("help.set.ollama", "help.set.ollama.detail"),
           HelpTerm("help.set.gateway", "help.set.gateway.detail"),
           HelpTerm("help.set.mlx", "help.set.mlx.detail"),
           HelpTerm("help.set.appearance", "help.set.appearance.detail"),
@@ -470,7 +467,6 @@ extension HelpTopic {
       blocks: [
         .lead("help.tr.lead"),
         .terms([
-          HelpTerm("help.tr.ollama_down", "help.tr.ollama_down.detail"),
           HelpTerm("help.tr.no_models", "help.tr.no_models.detail"),
           HelpTerm("help.tr.mlx_intel", "help.tr.mlx_intel.detail"),
           HelpTerm("help.tr.mlx_load", "help.tr.mlx_load.detail"),

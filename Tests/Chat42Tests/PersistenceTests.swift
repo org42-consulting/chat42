@@ -17,7 +17,7 @@ final class ConversationPersistenceTests: XCTestCase {
         Message(role: .assistant, content: "Budget is 42."),
       ],
       modelName: "llama3.2:latest",
-      backend: .ollama
+      backend: .gateway
     )
 
     let data = try JSONEncoder().encode([ConversationDTO(from: conversation)])
@@ -27,7 +27,7 @@ final class ConversationPersistenceTests: XCTestCase {
     XCTAssertEqual(restored.count, 1)
     let round = try XCTUnwrap(restored.first)
     XCTAssertEqual(round.title, "Budget review")
-    XCTAssertEqual(round.backend, .ollama)
+    XCTAssertEqual(round.backend, .gateway)
     XCTAssertEqual(round.modelName, "llama3.2:latest")
     XCTAssertEqual(round.messages.count, 3)
     XCTAssertEqual(round.messages[1].attachments.first?.name, "spec.pdf")
@@ -54,7 +54,8 @@ final class ConversationPersistenceTests: XCTestCase {
 
   /// Conversations written by older builds must still load — the app reads this
   /// file on every launch and a decode failure reads to the user as "everything is
-  /// gone".
+  /// gone". This one also names a backend that no longer exists ("Ollama"), which
+  /// must fall back rather than take the whole file down.
   func testLegacyConversationWithoutNewFieldsStillDecodes() throws {
     let legacy = """
       [{
@@ -81,6 +82,7 @@ final class ConversationPersistenceTests: XCTestCase {
     XCTAssertEqual(message.contextText, "")
     XCTAssertFalse(message.isError)
     XCTAssertTrue(message.attachments.isEmpty)
+    XCTAssertEqual(restored.first?.backend, .gateway)
   }
 
   func testUntitledConversationFallsBackToALocalizedName() {

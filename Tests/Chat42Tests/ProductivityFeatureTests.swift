@@ -136,10 +136,10 @@ final class PromptPresetTests: XCTestCase {
 
   func testSummaryDescribesWhatIsPinned() {
     let pinned = PromptPreset(
-      name: "Reviewer", systemPrompt: "…", backend: .ollama,
-      modelName: "llama3.2", temperature: 0.2)
-    XCTAssertTrue(pinned.summary.contains("Ollama"))
-    XCTAssertTrue(pinned.summary.contains("llama3.2"))
+      name: "Reviewer", systemPrompt: "…", backend: .gateway,
+      modelName: "gpt-4o", temperature: 0.2)
+    XCTAssertTrue(pinned.summary.contains("Gateway"))
+    XCTAssertTrue(pinned.summary.contains("gpt-4o"))
 
     let loose = PromptPreset(name: "Tone", systemPrompt: "…")
     XCTAssertEqual(loose.summary, String(localized: "preset.uses_current"))
@@ -190,8 +190,8 @@ final class ModelRefTests: XCTestCase {
   }
 
   func testIdentityDistinguishesSameModelOnDifferentBackends() {
-    let a = ModelRef(backend: .ollama, model: "llama3.2")
-    let b = ModelRef(backend: .gateway, model: "llama3.2")
+    let a = ModelRef(backend: .mlx, model: "same-model")
+    let b = ModelRef(backend: .gateway, model: "same-model")
     XCTAssertNotEqual(a, b)
     XCTAssertNotEqual(a.id, b.id)
   }
@@ -223,7 +223,7 @@ final class ConversationOrderingTests: XCTestCase {
     let groupId = UUID()
     let left = Message(
       role: .assistant, content: "a",
-      modelRef: ModelRef(backend: .ollama, model: "x"), comparisonGroupId: groupId)
+      modelRef: ModelRef(backend: .mlx, model: "x"), comparisonGroupId: groupId)
     let right = Message(
       role: .assistant, content: "b",
       modelRef: ModelRef(backend: .gateway, model: "y"), comparisonGroupId: groupId)

@@ -42,11 +42,8 @@ Want to get started without having to face technical installations? Just follow 
 
 
 ## Supported AI Backends
-Chat42 is both user friendly and powerful, and supports 3 different kinds of backend, spanning local and cloud models. How cool is that?
+Chat42 is both user friendly and powerful, and supports 2 different kinds of backend, spanning local and cloud models. How cool is that?
 <img width="912" height="764" alt="Image" src="https://github.com/user-attachments/assets/d249f48b-eca1-4053-b075-4753ecf90a9d" />
-
-### 1. Ollama
-Ollama is a tool for running large language models locally. It supports various models and allows you to run them on your own machine.
 
 ### 2. MLX (Apple Silicon)
 MLX is Apple's machine learning framework optimized for Apple Silicon (M1/M2/M3) Macs. It allows for local inference with models downloaded from Hugging Face.
@@ -59,7 +56,6 @@ Gateway supports OpenAI-compatible APIs, allowing you to connect to services lik
 ### Prerequisites
 
 - macOS 14 or later
-- For Ollama: Install [Ollama](https://ollama.com/download) on your machine
 - For MLX: Running on Apple Silicon (M1/M2/M3) Mac
 
 ### Configuration
@@ -71,12 +67,6 @@ Access settings through the gear icon in the sidebar or with ⌘, — both open 
 - **Temperature**: Adjust the randomness of responses (0.0 to 2.0)
 - **Context Size**: How much conversation history to send. Older turns are dropped
   once the estimate passes this, so a long chat keeps working instead of failing.
-  This also sets Ollama's `num_ctx` — raise it to use a model's full window.
-
-#### Ollama Settings
-- **Base URL**: Set the URL for your Ollama instance (default: `http://localhost:11434`)
-- **Test Connection**: Verify that Ollama is reachable
-- **Installed Models**: Shows models available in your Ollama instance
 
 #### Gateway Settings
 - **Base URL**: Set the URL for your Gateway service (e.g., `https://api.openai.com`)
@@ -94,16 +84,6 @@ Access settings through the gear icon in the sidebar or with ⌘, — both open 
 
 ## Adding Models
 
-### Ollama Models
-1. Ensure Ollama is running on your machine
-2. In Settings → Ollama, test the connection to verify Ollama is reachable
-3. Use Ollama CLI or web interface to pull models:
-   ```
-   ollama pull llama3.2
-   ollama pull mistral
-   ```
-4. The app will automatically detect newly pulled models
-
 ### MLX Models
 1. In Settings → MLX, select a model from the bundled list
 2. Click "Download" to download the model from Hugging Face
@@ -117,7 +97,7 @@ Access settings through the gear icon in the sidebar or with ⌘, — both open 
 
 ## Usage
 
-1. Select an AI backend from the sidebar (Ollama, MLX, or Gateway)
+1. Select an AI backend from the sidebar (MLX or Gateway)
 2. Choose a model from the available list
 3. Start a new conversation by typing in the input field
 4. View conversation history in the sidebar
@@ -134,8 +114,8 @@ so its content lives in `Chat42/Resources/*.lproj/Localizable.strings` under the
 
 Drag a file onto the composer, or use the paperclip. Text files and PDFs are
 extracted and stay with the conversation, so follow-up questions about a document
-still work. Images are sent to vision-capable models on Ollama and Gateway; MLX
-does not accept them.
+still work. Images are sent to vision-capable models on Gateway; MLX does not accept
+them.
 
 Limits: 10 MB per image, 25 MB per document. Very long extracted text is truncated
 with a note rather than silently sent in full.
@@ -212,13 +192,6 @@ still works — just without the dynamic material. See `design/AppIcon/README.md
 The build you downloaded was not notarized. Get a release DMG, or build from source
 and run it locally.
 
-### Ollama Issues
-- Make sure Ollama is running: `ollama serve`
-- Verify the Ollama URL in Settings → Ollama
-- Check that models are pulled in Ollama
-- If long conversations lose their early turns, raise **Context Size** in
-  Settings → General
-
 ### MLX Issues
 - Ensure you're running on Apple Silicon (M1/M2/M3) Mac
 - Check that models are downloaded before trying to load them
@@ -233,7 +206,7 @@ and run it locally.
 
 ## Privacy Policy
 
-Chat42 does not collect or transmit any personal data. All conversations and model usage occur locally on your device. When connecting to external services (like Ollama or API endpoints), data is transmitted according to the privacy policies of those services.
+Chat42 does not collect or transmit any personal data. All conversations and model usage occur locally on your device. When connecting to external services (like API endpoints), data is transmitted according to the privacy policies of those services.
 
 Conversations are stored in `~/Library/Application Support/Chat42/`. The Gateway API
 key is stored in the macOS Keychain. The bytes of files you attach are never written

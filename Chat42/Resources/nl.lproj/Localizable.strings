@@ -10,8 +10,6 @@
 "sidebar.empty.title" = "Nog geen gesprekken";
 "sidebar.empty.button" = "Nieuw gesprek";
 "sidebar.settings" = "Instellingen";
-"sidebar.ollama.online" = "Ollama";
-"sidebar.ollama.offline" = "Offline";
 
 /* Chat */
 "chat.new" = "Nieuw gesprek";
@@ -37,12 +35,6 @@
 /* Model selector */
 "model.backend.label" = "Backend";
 "model.refresh.help" = "Modellen vernieuwen";
-"model.ollama.not_running" = "Ollama niet actief";
-"model.ollama.no_models" = "Geen modellen geïnstalleerd";
-"model.ollama.open_docs" = "Ollama-documentatie openen";
-"model.ollama.no_models_short" = "Geen modellen";
-"model.ollama.offline" = "Offline";
-"model.ollama.select" = "Selecteer model";
 "model.mlx.select" = "Selecteer MLX-model";
 
 /* Messages */
@@ -67,12 +59,11 @@
 
 /* Menu */
 "menu.new_chat" = "Nieuw gesprek";
-"menu.refresh_models" = "Ollama-modellen vernieuwen";
+"menu.refresh_models" = "Modellen vernieuwen";
 "menu.model" = "Model";
 
 /* Settings tabs */
 "settings.tab.general" = "Algemeen";
-"settings.tab.ollama" = "Ollama";
 "settings.tab.mlx" = "MLX";
 "settings.tab.appearance" = "Weergave";
 "settings.done" = "Gereed";
@@ -83,18 +74,6 @@
 "settings.general.system_prompt.hint" = "Wordt toegepast op nieuwe gesprekken.";
 "settings.general.temperature.label" = "Temperatuur";
 "settings.general.temperature.hint" = "Hoger = creatiever, lager = meer deterministisch";
-
-/* Settings – Ollama */
-"settings.ollama.section.connection" = "Verbinding";
-"settings.ollama.base_url" = "Basis-URL";
-"settings.ollama.base_url.placeholder" = "http://localhost:11434";
-"settings.ollama.status.label" = "Status";
-"settings.ollama.status.connected" = "Verbonden";
-"settings.ollama.status.unreachable" = "Niet bereikbaar";
-"settings.ollama.test_connection" = "Verbinding testen";
-"settings.ollama.installed_models" = "Geïnstalleerde modellen (%lld)";
-"settings.ollama.start_hint" = "Start Ollama eerst: ollama serve";
-"settings.ollama.pull_hint" = "Geen modellen geïnstalleerd. Voer uit: ollama pull llama3.2";
 
 /* Settings – MLX */
 "settings.mlx.section.title" = "Apple MLX";
@@ -118,11 +97,9 @@
 "settings.appearance.dark" = "Donker";
 
 /* App state errors */
-"error.ollama.not_running" = "Ollama is niet actief. Start het met: ollama serve";
-"error.no_ollama_model" = "Geen Ollama-model geselecteerd.";
 "error.no_mlx_model" = "Geen MLX-model geladen. Ga naar Instellingen → MLX om een model te laden.";
 "error.generic" = "Fout: %@";
-"error.mlx_no_images" = "MLX ondersteunt geen afbeeldingsbijlagen. Gebruik Ollama of Gateway met een vision model.";
+"error.mlx_no_images" = "MLX ondersteunt geen afbeeldingsbijlagen. Gebruik een gateway-model met vision-ondersteuning.";
 
 /* MLX errors */
 "error.mlx.not_supported" = "MLX vereist Apple Silicon (M1+). Directe inferentie is niet beschikbaar.";
@@ -130,12 +107,6 @@
 "error.mlx.load_failed" = "Model laden mislukt: %@";
 "mlx.status.preparing" = "Model voorbereiden…";
 "mlx.status.ready" = "Gereed";
-
-/* Ollama errors */
-"error.ollama.unreachable" = "Kan Ollama niet bereiken op %@. Is het actief?";
-"error.ollama.invalid_response" = "Ongeldige respons van Ollama";
-"error.ollama.api_error" = "Ollama-fout: %@";
-"error.ollama.decoding" = "Decodeersfout: %@";
 
 /* MLX model descriptions */
 "mlx.model.qwen3_06b.desc" = "Zeer klein 0,6B-model. Snelst te laden, basiskwaliteit";
@@ -170,6 +141,7 @@
 "settings.gateway.api_key.hint" = "Veilig opgeslagen in de systeemsleutelhanger.";
 "settings.gateway.api_key.show" = "API-sleutel tonen";
 "settings.gateway.api_key.hide" = "API-sleutel verbergen";
+"settings.gateway.status.label" = "Status";
 "settings.gateway.status.connected" = "Verbonden";
 "settings.gateway.status.disconnected" = "Niet verbonden";
 "settings.gateway.test_connection" = "Verbinding testen";
@@ -239,7 +211,7 @@
 "export.attachments" = "Bijlagen";
 /* Toegevoegd: contextbudget */
 "settings.general.context.label" = "Contextgrootte";
-"settings.general.context.hint" = "Hoeveel geschiedenis wordt meegestuurd. Oudere beurten vervallen hierboven; bepaalt ook num_ctx van Ollama.";
+"settings.general.context.hint" = "Hoeveel geschiedenis wordt meegestuurd. Oudere beurten vervallen hierboven.";
 
 
 /* Toegevoegd: promptsjablonen */
@@ -336,14 +308,12 @@
 
 /* Help – Backends */
 "help.backends.title" = "Backends";
-"help.backends.lead" = "Drie soorten backend, te kiezen in de balk boven een gesprek of via het menu Model. De keuze blijft bewaard tussen sessies, en elk gesprek legt vast welk model het daadwerkelijk heeft bediend.";
-"help.backends.ollama" = "Ollama";
-"help.backends.ollama.detail" = "Modellen die je met het commando `ollama` hebt opgehaald, aangeboden via HTTP — `http://localhost:11434` tenzij je dat wijzigt. Chat42 toont wat Ollama meldt en stuurt afbeeldingen naar de modellen die die aankunnen.";
+"help.backends.lead" = "Twee soorten backend, te kiezen in de balk boven een gesprek of via het menu Model. De keuze blijft bewaard tussen sessies, en elk gesprek legt vast welk model het daadwerkelijk heeft bediend.";
 "help.backends.mlx" = "MLX";
 "help.backends.mlx.detail" = "Apple's eigen framework, dat het model direct op Apple Silicon uitvoert. De modellen komen uit een samengestelde lijst, worden van Hugging Face gedownload en blijven op deze Mac. Er is er één tegelijk geladen. Vereist een M-chip; er is geen Intel-variant.";
 "help.backends.gateway" = "Gateway";
 "help.backends.gateway.detail" = "Elk OpenAI-compatibel eindpunt — LiteLLM, OpenAI, OpenRouter, Jan. De modellenlijst is wat het eindpunt teruggeeft op `/v1/models`. Modellen die afbeeldingen maken staan onder een eigen kop, omdat ze met een plaatje antwoorden in plaats van met tekst.";
-"help.backends.note" = "MLX neemt geen afbeeldingsbijlagen aan. Stuur die naar Ollama of naar een gateway-model dat vision ondersteunt.";
+"help.backends.note" = "MLX neemt geen afbeeldingsbijlagen aan. Stuur die naar een gateway-model dat vision ondersteunt.";
 
 /* Help – Gesprekken */
 "help.conv.title" = "Gesprekken";
@@ -396,7 +366,7 @@
 "help.att.followup" = "Vervolgvragen";
 "help.att.followup.detail" = "Uitgelezen tekst blijft bij de beurt waarop hij binnenkwam en gaat bij latere beurten weer mee, zodat een tweede vraag over een document het model met dat document bereikt. Afbeeldingen worden alleen voor deze sessie bewaard: na een herstart staat het label er nog en is het plaatje weg.";
 "help.att.vision" = "Afbeeldingen";
-"help.att.vision.detail" = "Gaan naar Ollama en naar gateway-modellen die vision ondersteunen. MLX weigert ze en zegt dat ook.";
+"help.att.vision.detail" = "Gaan naar gateway-modellen die vision ondersteunen. MLX weigert ze en zegt dat ook.";
 "help.att.note" = "De bytes van een bestand dat je bijvoegt komen nooit op schijf. Alleen de tekst die eruit is gehaald, en alleen als onderdeel van het gesprek.";
 
 /* Help – Vastgezette documenten */
@@ -422,7 +392,7 @@
 "help.cmp.scope" = "Per gesprek";
 "help.cmp.scope.detail" = "De vergelijking hoort bij het gesprek en blijft na een herstart staan. Geen vergelijking zet het uit.";
 "help.cmp.offered" = "Wat er wordt aangeboden";
-"help.cmp.offered.detail" = "Elk model dat nu kan antwoorden: geïnstalleerde Ollama-modellen, het geladen MLX-model en de chatmodellen van de gateway. Modellen voor afbeeldingen blijven weg, want een plaatje is geen vergelijkbaar antwoord.";
+"help.cmp.offered.detail" = "Elk model dat nu kan antwoorden: het geladen MLX-model en de chatmodellen van de gateway. Modellen voor afbeeldingen blijven weg, want een plaatje is geen vergelijkbaar antwoord.";
 
 /* Help – Sjablonen */
 "help.preset.title" = "Sjablonen";
@@ -456,20 +426,16 @@
 "help.ctx.estimate.detail" = "Ongeveer vier tekens per token, met opzet aan de hoge kant. Geen enkele aanbieder biedt lokaal een tokenteller, dus behandel het getal als richtlijn en niet als exact.";
 "help.ctx.cost" = "Kosten";
 "help.ctx.cost.detail" = "Stel in Instellingen ▸ Gateway een prijs per miljoen tokens in en er komt een schatting naast de meter te staan voor gateway-gesprekken. Op 0 wordt er niets getoond — prijzen verschillen per model en veranderen, dus Chat42 verzint er geen.";
-"help.ctx.ollama" = "Ollama";
-"help.ctx.ollama.detail" = "Dezelfde instelling gaat mee als `num_ctx`. De standaard van Ollama zelf is klein genoeg om een lang gesprek af te kappen op een model met een veel groter venster, dus de contextgrootte hier verhogen is wat een model dat venster laat gebruiken.";
 
 /* Help – Instellingen */
 "help.set.title" = "Instellingen";
-"help.set.lead" = "`⌘,` of het tandwiel onderaan de navigatiekolom. Zes panelen. Wijzigingen gaan in als je op Gereed drukt, en ook als je het venster gewoon sluit.";
+"help.set.lead" = "`⌘,` of het tandwiel onderaan de navigatiekolom. Vijf panelen. Wijzigingen gaan in als je op Gereed drukt, en ook als je het venster gewoon sluit.";
 "help.set.general" = "Algemeen";
 "help.set.general.detail" = "De systeemprompt voor nieuwe gesprekken, de temperatuur — hoger is creatiever, lager voorspelbaarder — en de contextgrootte.";
 "help.set.presets" = "Sjablonen";
 "help.set.presets.detail" = "Prompts met een naam, plus het model en de temperatuur die erbij horen. Zie Sjablonen.";
-"help.set.ollama" = "Ollama";
-"help.set.ollama.detail" = "De basis-URL, een knop Verbinding testen en de modellen die Ollama als geïnstalleerd meldt. Is die lijst leeg, haal er dan een op: `ollama pull llama3.2`.";
 "help.set.gateway" = "Gateway";
-"help.set.gateway.detail" = "De basis-URL en de API-sleutel, een optionele prijs per miljoen tokens en de modellenlijst. De knoppen onder Compatibele gateways vullen de URL in voor LiteLLM, OpenAI of Ollama. De sleutel gaat in de sleutelhanger van macOS en nooit in de voorkeuren.";
+"help.set.gateway.detail" = "De basis-URL en de API-sleutel, een optionele prijs per miljoen tokens en de modellenlijst. De knoppen onder Compatibele gateways vullen de URL in voor LiteLLM of OpenAI. De sleutel gaat in de sleutelhanger van macOS en nooit in de voorkeuren.";
 "help.set.mlx" = "MLX";
 "help.set.mlx.detail" = "De modellenlijst, klein eerst, van ongeveer 350 MB tot 40 GB. Elke regel downloadt, laadt en verwijdert los van de andere, een lopende download kun je annuleren, en Laatste model laden bij starten herstelt wat in gebruik was toen je afsloot.";
 "help.set.appearance" = "Weergave";
@@ -504,20 +470,18 @@
 "help.priv.keychain.detail" = "De gateway-sleutel staat in de sleutelhanger van macOS, nooit in de voorkeuren. Hij wordt kort na het starten gelezen en niet tijdens het starten, zodat een vraag van de sleutelhanger over een lopende app verschijnt in plaats van het eerste beeld op te houden.";
 "help.priv.attachments" = "Bijlagen";
 "help.priv.attachments.detail" = "De bytes van een bestand dat je bijvoegt komen nooit op schijf. De tekst die eruit is gehaald wel, als onderdeel van het gesprek, want dat is wat een vervolgvraag laat werken.";
-"help.priv.local" = "Lokale backends";
-"help.priv.local.detail" = "Ollama en MLX antwoorden op deze Mac. Niets van wat je typt verlaat hem.";
+"help.priv.local" = "Lokale backend";
+"help.priv.local.detail" = "MLX antwoordt op deze Mac. Niets van wat je typt verlaat hem.";
 "help.priv.remote" = "Gateways";
 "help.priv.remote.detail" = "Een gateway is de server van iemand anders, ook een gateway op `localhost` die doorstuurt naar een API elders. Wat je daarheen stuurt valt onder het beleid aan de andere kant, niet onder dit beleid.";
 
 /* Help – Problemen oplossen */
 "help.tr.title" = "Problemen oplossen";
 "help.tr.lead" = "Wat de meldingen betekenen, en wat je eraan doet.";
-"help.tr.ollama_down" = "Ollama is niet actief";
-"help.tr.ollama_down.detail" = "Start het met `ollama serve`, controleer daarna de URL in Instellingen ▸ Ollama en druk op Verbinding testen.";
 "help.tr.no_models" = "Geen modellen geïnstalleerd";
-"help.tr.no_models.detail" = "Haal er een op aan de Ollama-kant: `ollama pull llama3.2`. De lijst pikt het zelf op, of direct met ⇧⌘R.";
+"help.tr.no_models.detail" = "Een gateway levert zijn modellenlijst via `/v1/models`. Controleer de URL en API-sleutel in Instellingen ▸ Gateway, druk op Verbinding testen, of vernieuw de lijst met ⇧⌘R.";
 "help.tr.mlx_intel" = "MLX vereist Apple Silicon";
-"help.tr.mlx_intel.detail" = "Er is geen Intel-route voor MLX. Gebruik op een Intel-Mac Ollama of een gateway.";
+"help.tr.mlx_intel.detail" = "Er is geen Intel-route voor MLX. Gebruik op een Intel-Mac een gateway.";
 "help.tr.mlx_load" = "Een MLX-model laadt niet";
 "help.tr.mlx_load.detail" = "Een model moet klaar zijn met downloaden voordat het kan laden, en een groot model vraagt het geheugen dat erbij hoort — het model van 70B is 40 GB op schijf en wil aanzienlijk meer dan dat vrij hebben.";
 "help.tr.gateway_auth" = "Authenticatie mislukt";
