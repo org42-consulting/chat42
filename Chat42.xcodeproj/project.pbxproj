@@ -522,6 +522,7 @@
 						ProvisioningStyle = Automatic;
 					};
 					AFF94B23788C2331257B2C3A = {
+						DevelopmentTeam = CMG64699VT;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -935,6 +936,7 @@
 				CODE_SIGN_ENTITLEMENTS = Chat42/Chat42iOS.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = CMG64699VT;
 				INFOPLIST_FILE = "Chat42/Resources/Info-iOS.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -997,6 +999,7 @@
 				CODE_SIGN_ENTITLEMENTS = Chat42/Chat42iOS.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = CMG64699VT;
 				INFOPLIST_FILE = "Chat42/Resources/Info-iOS.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

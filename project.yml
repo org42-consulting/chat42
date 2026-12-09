@@ -103,6 +103,11 @@ targets:
         SWIFT_VERSION: "5.9"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         CODE_SIGN_STYLE: Automatic
+        # Personal-team signing so the app can be installed on a physical iPhone
+        # from the command line. Free provisioning: the profile expires after 7
+        # days and needs re-installing, which is the trade-off for not running
+        # a paid developer account.
+        DEVELOPMENT_TEAM: CMG64699VT
         # Same rule as the macOS target: both build definitions must agree.
         SWIFT_STRICT_CONCURRENCY: complete
         TARGETED_DEVICE_FAMILY: "1,2"
