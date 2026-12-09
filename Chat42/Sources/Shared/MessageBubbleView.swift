@@ -1,4 +1,8 @@
-import AppKit
+#if canImport(AppKit)
+  import AppKit
+#elseif canImport(UIKit)
+  import UIKit
+#endif
 import SwiftUI
 
 struct MessageBubbleView: View {
@@ -328,8 +332,12 @@ struct MessageBubbleView: View {
   }
 
   private func copyContent() {
-    NSPasteboard.general.clearContents()
-    NSPasteboard.general.setString(message.answer, forType: .string)
+    #if canImport(AppKit)
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString(message.answer, forType: .string)
+    #elseif canImport(UIKit)
+      UIPasteboard.general.string = message.answer
+    #endif
     isCopied = true
     Task {
       try? await Task.sleep(for: .milliseconds(1500))
@@ -342,5 +350,44 @@ struct MessageBubbleView: View {
 
 extension Color {
   static let userBubble = Color.accentColor
-  static let assistantBubble = Color(NSColor.controlBackgroundColor)
+  /// The system's raised surface — `NSColor.controlBackgroundColor` /
+  /// `UIColor.secondarySystemGroupedBackground` — which is what a light "card"
+  /// on each platform is.
+  static let assistantBubble = Color(Chat42SystemColor.controlBackground)
+  /// The system's text-entry surface — `NSColor.textBackgroundColor` /
+  /// `UIColor.systemBackground` — for the composer.
+  static let inputBackground = Color(Chat42SystemColor.textBackground)
 }
+
+extension Color {
+  #if canImport(AppKit)
+    init(_ name: Chat42SystemColor) { self.init(NSColor.chat42Color(name)) }
+  #elseif canImport(UIKit)
+    init(_ name: Chat42SystemColor) { self.init(UIColor.chat42Color(name)) }
+  #endif
+}
+
+enum Chat42SystemColor {
+  case controlBackground
+  case textBackground
+}
+
+#if canImport(AppKit)
+  extension NSColor {
+    static func chat42Color(_ name: Chat42SystemColor) -> NSColor {
+      switch name {
+      case .controlBackground: return .controlBackgroundColor
+      case .textBackground: return .textBackgroundColor
+      }
+    }
+  }
+#elseif canImport(UIKit)
+  extension UIColor {
+    static func chat42Color(_ name: Chat42SystemColor) -> UIColor {
+      switch name {
+      case .controlBackground: return .secondarySystemGroupedBackground
+      case .textBackground: return .systemBackground
+      }
+    }
+  }
+#endif

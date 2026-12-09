@@ -1,6 +1,12 @@
-import AppKit
-import SwiftUI
-import UniformTypeIdentifiers
+#if canImport(AppKit)
+  import AppKit
+  import SwiftUI
+  import UniformTypeIdentifiers
+#elseif canImport(UIKit)
+  import SwiftUI
+  import UIKit
+  import UniformTypeIdentifiers
+#endif
 
 struct ChatView: View {
   @Environment(AppState.self) private var state
@@ -284,6 +290,9 @@ struct ChatView: View {
         scrollProxy = proxy
         scrollToBottom(animated: false)
       }
+      // On macOS the count and the last content change together only when a
+      // conversation is swapped. During streaming the count is stable while the
+      // content grows, and the unanimated branch below handles that.
       .onChange(of: conversation.messages.count) { scrollToBottom(animated: true) }
       .onChange(of: conversation.messages.last?.content) {
         // Unanimated during streaming: the content updates ~20 times a second, and

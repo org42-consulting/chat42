@@ -1,6 +1,12 @@
-import AppKit
+import Foundation
+#if canImport(AppKit)
+  import AppKit
+  import UniformTypeIdentifiers
+#elseif canImport(UIKit)
+  import UIKit
+  import UniformTypeIdentifiers
+#endif
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// A fenced code block, with copy and save-to-file actions.
 struct CodeBlockView: View {
@@ -56,8 +62,12 @@ struct CodeBlockView: View {
   // MARK: - Actions
 
   private func copy() {
-    NSPasteboard.general.clearContents()
-    NSPasteboard.general.setString(code, forType: .string)
+    #if canImport(AppKit)
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString(code, forType: .string)
+    #elseif canImport(UIKit)
+      UIPasteboard.general.string = code
+    #endif
     isCopied = true
     Task {
       try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -66,17 +76,42 @@ struct CodeBlockView: View {
   }
 
   private func save() {
-    let panel = NSSavePanel()
-    panel.nameFieldStringValue = "snippet.\(fileExtension)"
-    if let type = UTType(filenameExtension: fileExtension) {
-      panel.allowedContentTypes = [type]
-    }
-    panel.begin { response in
-      guard response == .OK, let url = panel.url else { return }
-      DispatchQueue.main.async {
-        try? Data(code.utf8).write(to: url)
+    let data = Data(code.utf8)
+    let name = "snippet.\(fileExtension)"
+    #if canImport(AppKit)
+      let panel = NSSavePanel()
+      panel.nameFieldStringValue = name
+      if let type = UTType(filenameExtension: fileExtension) {
+        panel.allowedContentTypes = [type]
       }
-    }
+      panel.begin { response in
+        guard response == .OK, let url = panel.url else { return }
+        DispatchQueue.main.async {
+          try? data.write(to: url)
+        }
+      }
+    #elseif canImport(UIKit)
+      // iOS: hand the snippet to the share sheet, which offers Files, Mail and
+      // everything else — a save panel could only offer Files.
+      let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+      try? data.write(to: url)
+      let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+      if let scene = UIApplication.shared.connectedScenes
+        .compactMap({ $0 as? UIWindowScene }).first,
+        let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController
+      {
+        var presenter: UIViewController = root
+        while let presented = presenter.presentedViewController { presenter = presented }
+        if let popover = activity.popoverPresentationController {
+          // iPad: the activity sheet needs an anchor.
+          popover.sourceView = presenter.view
+          popover.sourceRect = CGRect(x: presenter.view.bounds.midX,
+            y: presenter.view.bounds.midY, width: 1, height: 1)
+          popover.permittedArrowDirections = []
+        }
+        presenter.present(activity, animated: true)
+      }
+    #endif
   }
 
   /// Maps the fence's language tag to a file extension, defaulting to .txt.

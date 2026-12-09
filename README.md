@@ -14,6 +14,7 @@ If you have a recent Mac with Apple Silicon (like an M3, M4 or M5 chip), you alr
 ## Features
 Chat42 is a user friendly frontend for AI models that run on your machine or somewhere else (like in the cloud).
 - Native macOS app, providing a smooth and polished user experience
+- iPhone and iPad app with the same models, presets, and settings
 - Supports multiple AI models, allowing to seamlessly switch between models
 - Support for English and Dutch languages
 - Single interface for connecting to multiple AI models
@@ -163,9 +164,25 @@ There are two build definitions and they must stay in step: `Package.swift` (use
 by `build.sh`) and `project.yml` (used by XcodeGen for the Xcode project). Compiler
 settings are duplicated in both on purpose — change one, change the other.
 
+The iOS app (`Chat42iOS` target, `Chat42-iOS` scheme) compiles the same code from a
+different angle: `Chat42/Sources/Core` holds everything platform-neutral (models,
+services, `AppState`), `Chat42/Sources/Shared` the views that compile on both
+platforms, and `Chat42/Sources/{Views,iOS}` the per-platform views. Where a shared
+view genuinely differs, it uses `#if canImport(AppKit)`/`UIKit` at the seam rather
+than forking the file — the pasteboard, file pickers, and save panels go through
+those branches, so streaming, context trimming, and presets are single-sourced.
+`Package.swift` excludes `iOS/`; the macOS Xcode target excludes it too.
+
+```sh
+xcodegen generate
+xcodebuild -scheme Chat42-iOS -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
 Bundle metadata is the exception: `Chat42/Resources/Info.plist` is the single place
 it is declared. Display name, copyright, minimum system version, the version numbers
-and the `NSServices` entry all live there and nowhere else.
+and the `NSServices` entry all live there and nowhere else. The iOS app keeps its
+metadata in the sibling `Info-iOS.plist`, which is hand-maintained the same way —
+the version numbers move with the macOS plist on every release.
 
 That is deliberate. `project.yml` used to declare the plist under `info:`, which made
 `xcodegen generate` *rewrite* it from the handful of properties listed there —

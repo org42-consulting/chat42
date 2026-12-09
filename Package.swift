@@ -35,7 +35,12 @@ let package = Package(
                 .product(name: "MLXLLM", package: "mlx-swift-examples"),
                 .product(name: "MLXLMCommon", package: "mlx-swift-examples")
             ],
+            // The Xcode project (project.yml) is the primary build definition and
+            // refers to `Chat42/Sources/...`; the manifest points at the same
+            // directory so both paths compile one copy of the code.
             path: "Chat42/Sources",
+            // Everything except `iOS/`, which only the Xcode iOS target compiles.
+            exclude: ["iOS"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
