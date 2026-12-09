@@ -22,6 +22,9 @@ struct RootView: View {
         iPhoneLayout
       }
     }
+    // Painted by each screen as the bottom layer of its own content: a
+    // `NavigationStack` draws an opaque `systemBackground` over anything
+    // merely *behind* it, so a root-level gradient never reaches the eye.
     .preferredColorScheme(.chat42Override(colorSchemeRaw))
     .task {
       // Without this the Gateway backend shows "Offline" with an empty model

@@ -23,18 +23,7 @@ struct ContentView: View {
           noSelectionView
         }
       }
-      .background(
-        LinearGradient(
-          colors: [
-            colorScheme == .dark ? .black : .white,
-            colorScheme == .dark
-              ? Color(red: 0.363, green: 0.426, blue: 0.439)
-              : Color(red: 0.725, green: 0.851, blue: 0.878),
-          ],
-          startPoint: .bottomLeading,
-          endPoint: .topTrailing
-        )
-      )
+      .background(Color.chat42WindowGradient(for: colorScheme))
     }
     .background(WindowConfigurator())
     .navigationSplitViewStyle(.balanced)

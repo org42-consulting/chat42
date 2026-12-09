@@ -9,6 +9,7 @@ import SwiftUI
 /// and the file importer for attachments.
 struct ChatScreen: View {
   @Environment(AppState.self) private var state
+  @Environment(\.colorScheme) private var colorScheme
   let conversation: Conversation
 
   @State private var inputText = ""
@@ -60,31 +61,30 @@ struct ChatScreen: View {
   }
 
   var body: some View {
-    VStack(spacing: 0) {
-      if visibleMessages.isEmpty {
-        welcomeView
-      } else {
-        messageList
+    // ZStack, not a `.background` modifier: inside a `NavigationStack` the
+    // container paints an opaque `systemBackground` over anything placed
+    // behind the content. As the content's own bottom layer the gradient is
+    // unambiguously under the messages and the input bar — the iOS
+    // equivalent of the macOS window's gradient showing through the detail
+    // pane. Same colors as the macOS detail pane; see `Color.chat42WindowGradient`.
+    ZStack {
+      Color.chat42WindowGradient(for: colorScheme)
+        .ignoresSafeArea()
+      VStack(spacing: 0) {
+        if visibleMessages.isEmpty {
+          welcomeView
+        } else {
+          messageList
+        }
+        ChatInputView(
+          conversation: conversation,
+          inputText: $inputText,
+          onSend: sendMessage,
+          pendingAttachments: $pendingAttachments
+        )
+        .environment(state)
       }
-      ChatInputView(
-        conversation: conversation,
-        inputText: $inputText,
-        onSend: sendMessage,
-        pendingAttachments: $pendingAttachments
-      )
-      .environment(state)
     }
-    .background(
-      LinearGradient(
-        colors: [
-          Color(.systemBackground),
-          Color.accentColor.opacity(0.06),
-        ],
-        startPoint: .bottom,
-        endPoint: .top
-      )
-      .ignoresSafeArea()
-    )
     .navigationTitle(conversation.displayTitle)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { chatToolbar }

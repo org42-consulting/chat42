@@ -9,6 +9,7 @@ import SwiftUI
 struct ConversationListScreen: View {
   @Environment(AppState.self) private var state
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.colorScheme) private var colorScheme
   @State private var searchText = ""
   @State private var renamingConversation: Conversation?
   @State private var renameText = ""
@@ -22,7 +23,17 @@ struct ConversationListScreen: View {
   }
 
   var body: some View {
-    Group {
+    // ZStack, not a `.background` modifier: the NavigationStack and the List
+    // inside it each draw their own opaque `systemBackground`, and
+    // `.scrollContentBackground(.hidden)` only makes the List's layer clear —
+    // it does not let a sibling *behind* the List show through (every
+    // behind-the-List attempt here rendered white; a probe with the gradient
+    // as the body's topmost layer rendered it fine). So the gradient rides as
+    // the ZStack's bottom layer, and the List goes transparent on top of it.
+    // Same colors as the macOS window — see `Color.chat42WindowGradient`.
+    ZStack {
+      Color.chat42WindowGradient(for: colorScheme)
+        .ignoresSafeArea()
       if state.conversations.isEmpty {
         emptyState
       } else {
@@ -99,7 +110,16 @@ struct ConversationListScreen: View {
         state.deleteConversations(at: offsets, in: filteredConversations)
       }
     }
-    .listStyle(.insetGrouped)
+    // Plain, not insetGrouped: the grouped style paints its own section cards
+    // in `systemGroupedBackground`, which would cover the window gradient the
+    // whole point of this style is to show. Plain rows over the transparent
+    // list background let the macOS-identical gradient read through, the same
+    // way the macOS sidebar's rows sit over its translucent panel.
+    .listStyle(.plain)
+    // Only the List's own scroll-content layer goes clear; the ZStack's
+    // gradient below shows through. It must be applied to the List itself —
+    // on an outer view it also dims whatever sits beneath the List.
+    .scrollContentBackground(.hidden)
   }
 
   @ViewBuilder
