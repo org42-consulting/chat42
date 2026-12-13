@@ -21,6 +21,10 @@ struct SettingsView: View {
   @State private var gatewayAPIKey: String = ""
   @State private var showAPIKey: Bool = false
   @State private var isTestingGateway: Bool = false
+  /// Local copy of the default-model choice, applied together with the rest
+  /// of the pane by `apply()`. Empty string means "no default" — a Picker
+  /// needs a concrete tag, and `Optional<String>.none` is not one.
+  @State private var defaultGatewayModelID: String = ""
 
   enum SettingsTab: String, CaseIterable, Identifiable {
     case general, presets, gateway, mlx, appearance
@@ -110,6 +114,7 @@ struct SettingsView: View {
     temperature = state.temperature
     contextTokenLimit = state.contextTokenLimit
     gatewayURL = state.gatewayBaseURL
+    defaultGatewayModelID = state.defaultGatewayModelID ?? ""
   }
 
   private static func storedAPIKey() async -> String {
@@ -360,6 +365,27 @@ struct SettingsView: View {
               }
             }
             .buttonStyle(.plain)
+          }
+        }
+
+        // The default is a *setting*, not the current selection: it decides
+        // which model opens a session when none was chosen before. Kept as its
+        // own control so changing the current selection above cannot silently
+        // rewrite it.
+        Picker(
+          selection: $defaultGatewayModelID
+        ) {
+          Text("settings.gateway.default.none").tag("")
+          ForEach(state.gatewayModels, id: \.id) { model in
+            Text(model.displayName).tag(model.id)
+          }
+        } label: {
+          VStack(alignment: .leading, spacing: 2) {
+            Text("settings.gateway.default.label")
+              .font(.callout)
+            Text("settings.gateway.default.hint")
+              .font(.caption)
+              .foregroundStyle(.secondary)
           }
         }
       }
@@ -636,6 +662,9 @@ struct SettingsView: View {
     state.systemPrompt = systemPrompt
     state.temperature = temperature
     state.contextTokenLimit = contextTokenLimit
+    // Empty tag means "none"; `set(nil)` removes the key so a cleared default
+    // does not come back on the next launch.
+    state.defaultGatewayModelID = defaultGatewayModelID.isEmpty ? nil : defaultGatewayModelID
     Task {
       await state.applySettings()
       // Applied unconditionally: skipping this when the field is empty made it

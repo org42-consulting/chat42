@@ -111,6 +111,7 @@ final class AppState {
     static let contextTokenLimit = "contextTokenLimit"
     static let activeBackend = "activeBackend"
     static let gatewayPricePerMillion = "gatewayPricePerMillion"
+    static let defaultGatewayModelID = "defaultGatewayModelID"
   }
 
   static let defaultContextTokenLimit = 8192
@@ -127,6 +128,22 @@ final class AppState {
   /// thinks in. Zero means "unset", and the cost readout stays hidden rather than
   /// inventing a number — pricing is per-model, per-provider, and changes.
   var gatewayPricePerMillion: Double = 0
+
+  /// The gateway model to preselect when a refresh leaves nothing chosen — the
+  /// "default model" of the Gateway configuration. `nil` means "first listed",
+  /// which is the behaviour before this setting existed. A stored id that the
+  /// gateway no longer serves simply falls through to that fallback; nothing
+  /// clears the stored value, so plugging the same gateway back in restores
+  /// the user's choice instead of silently re-picking the first model.
+  var defaultGatewayModelID: String?
+
+  /// The default model, resolved against the currently listed models. Exposed
+  /// for Settings to show *which* model the setting resolves to; nil when the
+  /// gateway lists nothing or the stored id is no longer served.
+  var resolvedDefaultGatewayModel: GatewayModelInfo? {
+    guard let defaultGatewayModelID else { return nil }
+    return gatewayModels.first { $0.id == defaultGatewayModelID }
+  }
 
   // MARK: - Services
   let gatewayService: GatewayService
@@ -151,6 +168,7 @@ final class AppState {
     temperature = (defaults.object(forKey: DefaultsKey.temperature) as? Double) ?? temperature
     gatewayPricePerMillion =
       (defaults.object(forKey: DefaultsKey.gatewayPricePerMillion) as? Double) ?? 0
+    defaultGatewayModelID = defaults.string(forKey: DefaultsKey.defaultGatewayModelID)
     if let raw = defaults.string(forKey: DefaultsKey.activeBackend),
       let restored = AIBackend(rawValue: raw)
     {
@@ -379,7 +397,10 @@ final class AppState {
       if selectedGatewayModel == nil
         || !models.contains(where: { $0.id == selectedGatewayModel?.id })
       {
-        selectedGatewayModel = models.first
+        // The configured default wins when the gateway still serves it; the
+        // first listed model is the fallback everyone had before the setting.
+        selectedGatewayModel =
+          models.first { $0.id == defaultGatewayModelID } ?? models.first
       }
     } catch {
       gatewayReachable = false
@@ -775,6 +796,9 @@ final class AppState {
     defaults.set(systemPrompt, forKey: DefaultsKey.systemPrompt)
     defaults.set(contextTokenLimit, forKey: DefaultsKey.contextTokenLimit)
     defaults.set(gatewayPricePerMillion, forKey: DefaultsKey.gatewayPricePerMillion)
+    // `set(nil)` removes the key, so clearing the setting in Settings also
+    // clears the stored default.
+    defaults.set(defaultGatewayModelID, forKey: DefaultsKey.defaultGatewayModelID)
   }
 
   func applyGatewaySettings(baseURL: String, apiKey: String) async {

@@ -151,6 +151,10 @@
 "settings.gateway.section.compatible" = "Compatibele gateways";
 "settings.gateway.compatible.desc" = "Elk OpenAI-compatibel eindpunt werkt — LiteLLM, OpenAI, OpenRouter, Jan en meer.";
 "settings.gateway.models" = "Beschikbare modellen (%lld)";
+"settings.gateway.default.label" = "Standaardmodel";
+"settings.gateway.default.hint" = "Vooringesteld wanneer de gateway verbindet, in plaats van het eerst genoemde model.";
+"settings.gateway.default.none" = "Geen (eerst genoemde)";
+"settings.gateway.section.default" = "Standaardmodel";
 
 /* Gateway model selector */
 "model.gateway.not_connected" = "Gateway niet verbonden";

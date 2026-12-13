@@ -22,6 +22,10 @@ struct SettingsScreen: View {
   @State private var gatewayAPIKey: String = ""
   @State private var showAPIKey: Bool = false
   @State private var isTestingGateway: Bool = false
+  /// Local copy of the default-model choice, applied together with the rest
+  /// of the pane by `apply()`. Empty string means "no default" — a Picker
+  /// needs a concrete tag, and `Optional<String>.none` is not one.
+  @State private var defaultGatewayModelID: String = ""
 
   // Toast
   @State private var toastMessage: String = ""
@@ -110,6 +114,7 @@ struct SettingsScreen: View {
     temperature = state.temperature
     contextTokenLimit = state.contextTokenLimit
     gatewayURL = state.gatewayBaseURL
+    defaultGatewayModelID = state.defaultGatewayModelID ?? ""
   }
 
   private static func storedAPIKey() async -> String {
@@ -172,6 +177,9 @@ struct SettingsScreen: View {
 
   // MARK: - Gateway
 
+  /// Two sections: the connection settings, and — once the gateway has listed
+  /// models — the default-model picker.
+  @ViewBuilder
   private var gatewaySection: some View {
     Section(String(localized: "settings.gateway.section.connection")) {
       TextField(
@@ -280,6 +288,26 @@ struct SettingsScreen: View {
         .disabled(isTestingGateway || gatewayURL.isEmpty)
       }
     }
+
+    // The default-model picker only exists once the gateway has listed models
+    // to choose from; without one there is nothing to preselect.
+    if !state.gatewayModels.isEmpty {
+      Section(String(localized: "settings.gateway.section.default")) {
+        Picker(
+          String(localized: "settings.gateway.default.label"),
+          selection: $defaultGatewayModelID
+        ) {
+          Text("settings.gateway.default.none").tag("")
+          ForEach(state.gatewayModels, id: \.id) { model in
+            Text(model.displayName).tag(model.id)
+          }
+        }
+
+        Text("settings.gateway.default.hint")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+    }
   }
 
   // MARK: - Appearance
@@ -318,6 +346,9 @@ struct SettingsScreen: View {
     state.systemPrompt = systemPrompt
     state.temperature = temperature
     state.contextTokenLimit = contextTokenLimit
+    // Empty tag means "none"; `set(nil)` removes the key so a cleared default
+    // does not come back on the next launch.
+    state.defaultGatewayModelID = defaultGatewayModelID.isEmpty ? nil : defaultGatewayModelID
     Task {
       await state.applySettings()
       // Applied unconditionally: skipping this when the field is empty made it

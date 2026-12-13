@@ -152,6 +152,10 @@
 "settings.gateway.section.compatible" = "Compatible Gateways";
 "settings.gateway.compatible.desc" = "Any OpenAI-compatible endpoint works — LiteLLM, OpenAI, OpenRouter, Jan, and more.";
 "settings.gateway.models" = "Available Models (%lld)";
+"settings.gateway.default.label" = "Default Model";
+"settings.gateway.default.hint" = "Preselected when the gateway connects, instead of the first listed model.";
+"settings.gateway.default.none" = "None (first listed)";
+"settings.gateway.section.default" = "Default Model";
 
 /* Gateway model selector */
 "model.gateway.not_connected" = "Gateway not connected";

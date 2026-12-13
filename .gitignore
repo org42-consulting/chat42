@@ -16,6 +16,7 @@ DerivedData/
 # Swift Package Manager
 .build/
 .build-ios/
+.build-macos/
 .swiftpm/
 *.resolved
 
